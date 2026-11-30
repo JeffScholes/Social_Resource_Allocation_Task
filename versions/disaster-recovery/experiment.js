@@ -469,12 +469,14 @@ function targetCard(trial, showAllocationRequest = false, imagePath = trial.imag
   if (trial.type === 'individual' && showAllocationRequest && trial.request) {
     return `<div class="resident-target-stack"><aside class="target-card ${theme}"><img class="target-image" src="${imagePath}" alt="${escapeHtml(trial.name)}"><h3>${escapeHtml(trial.name)}</h3></aside><section class="resident-request" aria-label="Current request"><span class="resident-request-label">Current request</span><p>${escapeHtml(description)}</p></section></div>`;
   }
-  return `<aside class="target-card ${theme}"><img class="target-image" src="${imagePath}" alt="${escapeHtml(trial.name)}"><h3>${escapeHtml(trial.name)}</h3><p>${escapeHtml(description)}</p></aside>`;
+  const descriptionHtml = trial.type === 'group' ? '' : `<p>${escapeHtml(description)}</p>`;
+  return `<aside class="target-card ${theme}"><img class="target-image" src="${imagePath}" alt="${escapeHtml(trial.name)}"><h3>${escapeHtml(trial.name)}</h3>${descriptionHtml}</aside>`;
 }
 
 async function chooseAllocation(trial) {
   const { budget, step, defaultRecipientSupport } = allocationSettingsFor(trial);
-  renderTask(`<div class="trial-grid"><div class="allocation-control">
+  renderTask(`<div class="trial-grid"><section class="allocation-control decision-card" aria-label="Your allocation">
+    <p class="decision-eyebrow">Your allocation</p>
     <div class="allocation-values" aria-live="polite">
       <section><span>PERSONAL PAYMENT</span><strong id="self-amount">£${budget - defaultRecipientSupport}</strong></section>
       <section><span>RECOVERY SUPPORT</span><strong id="target-amount">£${defaultRecipientSupport}</strong></section>
@@ -483,7 +485,7 @@ async function chooseAllocation(trial) {
     <input id="allocation-slider" class="allocation-slider" type="range" min="0" max="${budget}" step="${step}" value="${defaultRecipientSupport}" aria-valuetext="Personal payment £${budget - defaultRecipientSupport}; recovery support £${defaultRecipientSupport}">
     <div class="allocation-endpoints muted" aria-hidden="true"><span>Keep everything</span><span>Give everything</span></div>
     <div class="actions"><button id="confirm-allocation" class="primary">Confirm allocation</button></div>
-  </div><div class="recipient-panel">${targetCard(trial, true)}</div></div>`);
+  </section><aside class="recipient-panel" aria-label="Recipient"><span class="recipient-context-label">Recipient</span>${targetCard(trial, true)}</aside></div>`);
   const onset = nowSeconds();
   const slider = document.querySelector('#allocation-slider');
   const selfAmount = document.querySelector('#self-amount');
@@ -518,7 +520,7 @@ async function choosePrediction(trial) {
     : 'Was the individual treated fairly?';
   const approveLabel = isGroup ? 'STANDARDS MET' : 'FAIRLY TREATED';
   const disapproveLabel = isGroup ? 'STANDARDS NOT MET' : 'NOT FAIRLY TREATED';
-  renderTask(`<div class="prediction-layout"><div class="prediction-copy"><h2>${heading}</h2><p class="evaluation-basis">${evaluationBasis}</p><div class="decision-row"><button class="primary prediction" data-value="approve">${approveLabel}</button><button class="primary prediction" data-value="disapprove">${disapproveLabel}</button></div></div><div class="prediction-decision"><div class="prediction-target">${targetCard(trial, true)}</div></div></div>`);
+  renderTask(`<div class="prediction-layout"><section class="prediction-copy decision-card"><p class="decision-eyebrow">Your prediction</p><h2>${heading}</h2><p class="evaluation-basis">${evaluationBasis}</p><div class="decision-row"><button class="primary prediction" data-value="approve">${approveLabel}</button><button class="primary prediction" data-value="disapprove">${disapproveLabel}</button></div></section><aside class="prediction-decision recipient-panel" aria-label="Recipient"><span class="recipient-context-label">Recipient</span><div class="prediction-target">${targetCard(trial, true)}</div></aside></div>`);
   const onset = nowSeconds();
   const prediction = await waitForSelection('.prediction');
   return { prediction, responseTime: nowSeconds() - onset };
@@ -598,7 +600,7 @@ async function showFeedback(trial, feedback) {
   const feedbackHeading = isGroup ? `<h2 class="feedback ${feedback.approved ? 'good' : 'bad'}">${message}</h2>` : '';
   const recordingSource = `<div class="decision-recorded-source ${isGroup ? 'public' : 'private'}"><span class="decision-recorded-token">${isGroup ? 'PUBLIC DECISION' : 'PRIVATE DECISION'}</span></div>`;
   const feedbackImage = isGroup ? trial.image : (feedback.approved ? trial.positiveFeedbackImage : trial.negativeFeedbackImage);
-  renderTask(`<div class="feedback-layout ${isGroup ? 'service-feedback' : 'resident-feedback'}"><div class="feedback-details">${feedbackHeading}${requestFeedback}${recordingSource}${visibility}${recordUpdate}<p class="decision-recording-status" role="status">Recording decision…</p><div class="actions"><button id="continue" class="primary" disabled>Continue</button></div></div><div class="feedback-target">${targetCard(trial, !isGroup, feedbackImage)}</div></div>`);
+  renderTask(`<div class="feedback-layout ${isGroup ? 'service-feedback' : 'resident-feedback'}"><section class="feedback-details decision-card">${feedbackHeading}${requestFeedback}${recordingSource}${visibility}${recordUpdate}<p class="decision-recording-status" role="status">Recording decision…</p><div class="actions"><button id="continue" class="primary" disabled>Continue</button></div></section><aside class="feedback-target recipient-panel" aria-label="Recipient"><span class="recipient-context-label">Recipient</span>${targetCard(trial, !isGroup, feedbackImage)}</aside></div>`);
   await animateDecisionRecorded(isGroup);
   await waitForButton('#continue');
 }
