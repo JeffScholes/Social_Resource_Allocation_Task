@@ -34,76 +34,132 @@ const INDIVIDUALS = [
   { id: 'morgan', name: 'Morgan Patel', type: 'individual', description: 'Seeking disaster recovery support.', image: 'assets/images/morgan_patel_v2.png', positiveFeedbackImage: 'assets/images/morgan_patel_positive_feedback.png', negativeFeedbackImage: 'assets/images/morgan_patel_negative_feedback.png' },
   { id: 'rowan', name: 'Rowan Clarke', type: 'individual', description: 'Seeking disaster recovery support.', image: 'assets/images/rowan_clarke_v2.png', positiveFeedbackImage: 'assets/images/rowan_clarke_positive_feedback.png', negativeFeedbackImage: 'assets/images/rowan_clarke_negative_feedback.png' },
 ];
+const GROUP_PUBLIC_REACTIONS = {
+  shelter: {
+    positive: [
+      { source: 'Storm Recovery Bulletin', headline: '{amount} directed to {service} after storm', detail: 'Residents welcome additional support for households needing temporary accommodation.' },
+      { source: 'Local Voices', headline: 'Community welcomes shelter support', detail: 'Commenters describe the allocation as meaningful help for displaced residents.' },
+      { source: 'Riverdale Evening News', headline: 'Recovery funding strengthens temporary housing response', detail: '{service} receives {amount} to help provide safe short-term accommodation.' },
+      { source: 'Neighbourhood Forum', headline: '“A helpful contribution when people need somewhere safe”', detail: 'Residents respond positively to the allocation for {service}.' },
+      { source: 'Storm Response Update', headline: 'Public allocation supports emergency shelter provision', detail: 'The {amount} contribution is welcomed as part of the wider recovery effort.' },
+      { source: 'Community Feed', headline: 'Shelter support receives a positive response', detail: 'Local users say the decision recognises the immediate needs of displaced households.' },
+      { source: 'Recovery Watch', headline: '{service} gains support in latest funding decision', detail: 'Community representatives welcome the {amount} allocation for temporary housing.' },
+      { source: 'Local Voices', headline: 'Residents praise practical support after the storm', detail: 'The allocation to {service} is seen as a constructive recovery step.' },
+    ],
+    negative: [
+      { source: 'Storm Recovery Bulletin', headline: 'Questions raised after {amount} allocation to {service}', detail: 'Residents say support for displaced households should have gone further.' },
+      { source: 'Local Voices', headline: '“Temporary housing needs more than this”', detail: 'Commenters express concern about the level of funding directed to {service}.' },
+      { source: 'Riverdale Evening News', headline: 'Shelter funding decision draws criticism', detail: 'Community members question whether {amount} is enough for current emergency housing needs.' },
+      { source: 'Neighbourhood Forum', headline: 'Residents call for stronger support for displaced families', detail: 'The allocation to {service} prompts calls for a larger recovery contribution.' },
+      { source: 'Storm Response Update', headline: 'Concerns voiced over scale of temporary shelter support', detail: 'Local groups say the public allocation does not match the level of need.' },
+      { source: 'Community Feed', headline: 'Recovery decision sparks debate over shelter priorities', detail: 'Users argue that {service} should have received more funding.' },
+      { source: 'Recovery Watch', headline: 'Local groups urge more funding for emergency accommodation', detail: 'The {amount} allocation to {service} is described as limited by some residents.' },
+      { source: 'Local Voices', headline: '“People still need somewhere safe tonight”', detail: 'Commenters react critically to the amount directed to temporary shelter.' },
+    ],
+  },
+  essentials: {
+    positive: [
+      { source: 'Storm Recovery Bulletin', headline: '{amount} allocated to {service}', detail: 'Residents welcome funding for food, hygiene supplies, transport, and household essentials.' },
+      { source: 'Local Voices', headline: 'Community welcomes support for everyday recovery needs', detail: 'Commenters say the allocation recognises the practical pressures facing residents.' },
+      { source: 'Riverdale Evening News', headline: 'Recovery funding backs essential household support', detail: '{service} receives {amount} to assist people managing day-to-day recovery.' },
+      { source: 'Neighbourhood Forum', headline: '“This will make a real difference for people rebuilding”', detail: 'Residents respond positively to funding for essential supplies and transport.' },
+      { source: 'Storm Response Update', headline: 'Public allocation supports essential recovery services', detail: 'The contribution is welcomed as practical help for households affected by the storm.' },
+      { source: 'Community Feed', headline: 'Praise for funding everyday storm-recovery support', detail: 'Local users welcome the decision to direct funds to {service}.' },
+      { source: 'Recovery Watch', headline: '{service} receives boost in latest allocation', detail: 'Community representatives say the {amount} contribution will help meet immediate needs.' },
+      { source: 'Local Voices', headline: 'Residents welcome practical recovery funding', detail: 'The allocation is described as useful support for food, supplies, and transport.' },
+    ],
+    negative: [
+      { source: 'Storm Recovery Bulletin', headline: 'Concerns raised over {amount} for {service}', detail: 'Residents say support for essential supplies should have gone further.' },
+      { source: 'Local Voices', headline: '“People are still struggling with the basics”', detail: 'Commenters criticise the level of funding directed to {service}.' },
+      { source: 'Riverdale Evening News', headline: 'Essential recovery allocation prompts local concern', detail: 'Community members question whether {amount} can meet current household needs.' },
+      { source: 'Neighbourhood Forum', headline: 'Residents call for more help with food and supplies', detail: 'The public allocation to {service} is seen by some as insufficient.' },
+      { source: 'Storm Response Update', headline: 'Debate grows over funding for basic recovery needs', detail: 'Local groups say practical household support needs a stronger commitment.' },
+      { source: 'Community Feed', headline: 'Questions asked about priorities in recovery funding', detail: 'Users argue that {service} should have received a larger share.' },
+      { source: 'Recovery Watch', headline: 'Calls for increased support for essential household items', detail: 'The {amount} allocation is criticised as limited given the scale of local need.' },
+      { source: 'Local Voices', headline: '“Recovery starts with food, transport, and basic supplies”', detail: 'Commenters respond negatively to the amount provided to {service}.' },
+    ],
+  },
+};
 const INDIVIDUAL_REQUESTS = [
   {
     id: 'identity_documents',
     allocationText: 'Seeking funds to replace identification documents lost during the storm.',
-    positiveFeedback: '{name} judged that your allocation provided fair support towards replacing essential identification.',
-    negativeFeedback: '{name} evaluated this as unfair.',
-    negativeConsequence: '{name} could not complete recovery paperwork requiring ID.',
+    feedback: {
+      positive: { label: 'FAIR', detail: 'They felt fairly treated.' },
+      negative: { label: 'NOT FAIR', detail: 'Their identity documents could not be replaced.' },
+    },
   },
   {
     id: 'insurance_paperwork',
     allocationText: 'Seeking funds for copies, printing, and postage needed for an insurance claim.',
-    positiveFeedback: '{name} judged that your allocation provided fair support towards progressing their insurance claim.',
-    negativeFeedback: '{name} evaluated this as unfair.',
-    negativeConsequence: '{name}’s insurance claim remained delayed.',
+    feedback: {
+      positive: { label: 'FAIR', detail: 'They felt fairly treated.' },
+      negative: { label: 'NOT FAIR', detail: 'Their insurance claim remained delayed.' },
+    },
   },
   {
     id: 'bank_card_replacement',
     allocationText: 'Seeking funds to replace a bank card and restore access to their account.',
-    positiveFeedback: '{name} judged that your allocation provided fair support towards restoring access to their account.',
-    negativeFeedback: '{name} evaluated this as unfair.',
-    negativeConsequence: '{name} could not access money in their account.',
+    feedback: {
+      positive: { label: 'FAIR', detail: 'They felt fairly treated.' },
+      negative: { label: 'NOT FAIR', detail: 'They could not access money in their account.' },
+    },
   },
   {
     id: 'phone_repair',
     allocationText: 'Seeking funds to repair a storm-damaged phone.',
-    positiveFeedback: '{name} judged that your allocation provided fair support towards restoring essential phone access.',
-    negativeFeedback: '{name} evaluated this as unfair.',
-    negativeConsequence: '{name} could not stay reachable during recovery.',
+    feedback: {
+      positive: { label: 'FAIR', detail: 'They felt fairly treated.' },
+      negative: { label: 'NOT FAIR', detail: 'They could not stay reachable during recovery.' },
+    },
   },
   {
     id: 'mobile_data',
     allocationText: 'Seeking funds for mobile data needed to manage recovery arrangements online.',
-    positiveFeedback: '{name} judged that your allocation provided fair support towards managing recovery arrangements online.',
-    negativeFeedback: '{name} evaluated this as unfair.',
-    negativeConsequence: '{name} could not access essential recovery information online.',
+    feedback: {
+      positive: { label: 'FAIR', detail: 'They felt fairly treated.' },
+      negative: { label: 'NOT FAIR', detail: 'They could not access recovery information online.' },
+    },
   },
   {
     id: 'device_charging',
     allocationText: 'Seeking funds for a replacement charger and power bank.',
-    positiveFeedback: '{name} judged that your allocation provided fair support towards keeping essential devices working.',
-    negativeFeedback: '{name} evaluated this as unfair.',
-    negativeConsequence: '{name} could not keep their phone charged.',
+    feedback: {
+      positive: { label: 'FAIR', detail: 'They felt fairly treated.' },
+      negative: { label: 'NOT FAIR', detail: 'They could not keep their phone charged.' },
+    },
   },
   {
     id: 'work_uniform',
     allocationText: 'Seeking funds to replace a work uniform damaged during the storm.',
-    positiveFeedback: '{name} judged that your allocation provided fair support towards returning to work.',
-    negativeFeedback: '{name} evaluated this as unfair.',
-    negativeConsequence: '{name} could not return to work as planned.',
+    feedback: {
+      positive: { label: 'FAIR', detail: 'They felt fairly treated.' },
+      negative: { label: 'NOT FAIR', detail: 'They could not return to work as planned.' },
+    },
   },
   {
     id: 'work_tools',
     allocationText: 'Seeking funds to replace basic tools or equipment needed for work.',
-    positiveFeedback: '{name} judged that your allocation provided fair support towards resuming paid work.',
-    negativeFeedback: '{name} evaluated this as unfair.',
-    negativeConsequence: '{name} could not resume paid work.',
+    feedback: {
+      positive: { label: 'FAIR', detail: 'They felt fairly treated.' },
+      negative: { label: 'NOT FAIR', detail: 'They could not resume paid work.' },
+    },
   },
   {
     id: 'job_applications',
     allocationText: 'Seeking funds for printing, internet access, and application fees while looking for work.',
-    positiveFeedback: '{name} judged that your allocation provided fair support towards seeking work after the storm.',
-    negativeFeedback: '{name} evaluated this as unfair.',
-    negativeConsequence: '{name} could not submit the applications they needed.',
+    feedback: {
+      positive: { label: 'FAIR', detail: 'They felt fairly treated.' },
+      negative: { label: 'NOT FAIR', detail: 'They could not submit the applications they needed.' },
+    },
   },
   {
     id: 'pet_care',
     allocationText: 'Seeking funds for food and basic care for a pet affected by the storm.',
-    positiveFeedback: '{name} judged that your allocation provided fair support towards caring for their pet.',
-    negativeFeedback: '{name} evaluated this as unfair.',
-    negativeConsequence: '{name} could not buy the food their pet needed.',
+    feedback: {
+      positive: { label: 'FAIR', detail: 'They felt fairly treated.' },
+      negative: { label: 'NOT FAIR', detail: 'They could not buy the food their pet needed.' },
+    },
   },
 ];
 const INTRO_DIAGRAMS = {
@@ -146,6 +202,7 @@ let narration = null;
 let inputAllowedAfter = 0;
 let psychoJSStarted = false;
 let taskStatus = null;
+const lastGroupReactionKey = {};
 
 function escapeHtml(value) {
   return String(value).replace(/[&<>'"]/g, (char) => ({
@@ -449,17 +506,35 @@ function initialiseHiddenTargets() {
   };
 }
 
+function chooseGroupPublicReaction(trial, choice, approved) {
+  const reactions = GROUP_PUBLIC_REACTIONS[trial.id][approved ? 'positive' : 'negative'];
+  const previousKey = lastGroupReactionKey[trial.id];
+  const availableReactions = reactions.filter((reaction) => reaction.headline !== previousKey);
+  const selected = availableReactions[Math.floor(Math.random() * availableReactions.length)];
+  lastGroupReactionKey[trial.id] = selected.headline;
+  const amount = `£${choice.target_amount.toLocaleString('en-GB')}`;
+  const interpolate = (text) => text.replaceAll('{amount}', amount).replaceAll('{service}', trial.name);
+  return {
+    source: selected.source,
+    headline: interpolate(selected.headline),
+    detail: interpolate(selected.detail),
+    presentation: ['tv', 'newspaper', 'social'][Math.floor(Math.random() * 3)],
+  };
+}
+
 function feedbackFor(trial, choice, hidden) {
   const evaluatorGroup = trial.type === 'group' ? trial.id : hidden.individuals[trial.id];
   const approvalCurve = hidden.groups[evaluatorGroup];
   const threshold = approvalCurve.threshold;
   const probability = 1 / (1 + Math.exp(-12 * (choice.generosity - threshold)));
+  const approved = Math.random() < probability;
   return {
     evaluator_group: evaluatorGroup,
     strict_lenient_assignment: approvalCurve.assignment,
     threshold,
     approval_probability: probability,
-    approved: Math.random() < probability,
+    approved,
+    public_reaction: trial.type === 'group' ? chooseGroupPublicReaction(trial, choice, approved) : null,
   };
 }
 
@@ -469,12 +544,12 @@ function targetCard(trial, showAllocationRequest = false, imagePath = trial.imag
   if (trial.type === 'individual' && showAllocationRequest && trial.request) {
     return `<div class="resident-target-stack"><aside class="target-card ${theme}"><img class="target-image" src="${imagePath}" alt="${escapeHtml(trial.name)}"><h3>${escapeHtml(trial.name)}</h3></aside><section class="resident-request" aria-label="Current request"><span class="resident-request-label">Current request</span><p>${escapeHtml(description)}</p></section></div>`;
   }
-  const descriptionHtml = trial.type === 'group' ? '' : `<p>${escapeHtml(description)}</p>`;
-  return `<aside class="target-card ${theme}"><img class="target-image" src="${imagePath}" alt="${escapeHtml(trial.name)}"><h3>${escapeHtml(trial.name)}</h3>${descriptionHtml}</aside>`;
+  return `<aside class="target-card ${theme}"><img class="target-image" src="${imagePath}" alt="${escapeHtml(trial.name)}"><h3>${escapeHtml(trial.name)}</h3></aside>`;
 }
 
 async function chooseAllocation(trial) {
   const { budget, step, defaultRecipientSupport } = allocationSettingsFor(trial);
+  const paymentStatusAlert = taskStatus.salaryStatus === 'Below expected';
   renderTask(`<div class="trial-grid"><section class="allocation-control decision-card" aria-label="Your allocation">
     <p class="decision-eyebrow">Your allocation</p>
     <div class="allocation-values" aria-live="polite">
@@ -485,7 +560,7 @@ async function chooseAllocation(trial) {
     <input id="allocation-slider" class="allocation-slider" type="range" min="0" max="${budget}" step="${step}" value="${defaultRecipientSupport}" aria-valuetext="Personal payment £${budget - defaultRecipientSupport}; recovery support £${defaultRecipientSupport}">
     <div class="allocation-endpoints muted" aria-hidden="true"><span>Keep everything</span><span>Give everything</span></div>
     <div class="actions"><button id="confirm-allocation" class="primary">Confirm allocation</button></div>
-  </section><aside class="recipient-panel" aria-label="Recipient"><span class="recipient-context-label">Recipient</span>${targetCard(trial, true)}</aside></div>`);
+  </section><aside class="recipient-panel" aria-label="Recipient"><span class="recipient-context-label">Recipient</span>${targetCard(trial, true)}</aside></div>`, `allocation-screen${paymentStatusAlert ? ' payment-status-alert' : ''}`);
   const onset = nowSeconds();
   const slider = document.querySelector('#allocation-slider');
   const selfAmount = document.querySelector('#self-amount');
@@ -514,13 +589,15 @@ async function chooseAllocation(trial) {
 
 async function choosePrediction(trial) {
   const isGroup = trial.type === 'group';
-  const heading = isGroup ? 'Predict the service’s evaluation' : 'Predict the resident’s evaluation';
+  const heading = isGroup ? 'Predict the public response' : 'Predict their evaluation';
   const evaluationBasis = isGroup
-    ? 'Have the service’s standards for fair disaster-recovery support been met?'
+    ? 'How will the public respond to this?'
     : 'Was the individual treated fairly?';
-  const approveLabel = isGroup ? 'STANDARDS MET' : 'FAIRLY TREATED';
-  const disapproveLabel = isGroup ? 'STANDARDS NOT MET' : 'NOT FAIRLY TREATED';
-  renderTask(`<div class="prediction-layout"><section class="prediction-copy decision-card"><p class="decision-eyebrow">Your prediction</p><h2>${heading}</h2><p class="evaluation-basis">${evaluationBasis}</p><div class="decision-row"><button class="primary prediction" data-value="approve">${approveLabel}</button><button class="primary prediction" data-value="disapprove">${disapproveLabel}</button></div></section><aside class="prediction-decision recipient-panel" aria-label="Recipient"><span class="recipient-context-label">Recipient</span><div class="prediction-target">${targetCard(trial, true)}</div></aside></div>`);
+  const approveLabel = isGroup ? 'POSITIVE RESPONSE' : 'FAIRLY TREATED';
+  const disapproveLabel = isGroup ? 'CRITICAL RESPONSE' : 'NOT FAIRLY TREATED';
+  const approveValue = isGroup ? 'positive_public_response' : 'approve';
+  const disapproveValue = isGroup ? 'critical_public_response' : 'disapprove';
+  renderTask(`<div class="prediction-layout"><section class="prediction-copy decision-card"><p class="decision-eyebrow">Your prediction</p><h2>${heading}</h2><p class="evaluation-basis">${evaluationBasis}</p><div class="decision-row"><button class="primary prediction" data-value="${approveValue}">${approveLabel}</button><button class="primary prediction" data-value="${disapproveValue}">${disapproveLabel}</button></div></section><aside class="prediction-decision recipient-panel" aria-label="Recipient"><span class="recipient-context-label">Recipient</span><div class="prediction-target">${targetCard(trial)}</div></aside></div>`);
   const onset = nowSeconds();
   const prediction = await waitForSelection('.prediction');
   return { prediction, responseTime: nowSeconds() - onset };
@@ -534,8 +611,8 @@ async function chooseConfidence() {
   return { confidence, responseTime: nowSeconds() - onset };
 }
 
-async function fetchingEvaluation() {
-  renderTask('<p class="fetching">Fetching disaster recovery evaluation...</p>');
+async function fetchingEvaluation(trial) {
+  renderTask(`<p class="fetching">${trial.type === 'group' ? 'Checking public response...' : 'Fetching resident evaluation...'}</p>`);
   await new Promise((resolve) => window.setTimeout(resolve, 1500));
 }
 
@@ -585,22 +662,32 @@ async function animateDecisionRecorded(isGroup) {
   if (continueButton) continueButton.disabled = false;
 }
 
+function publicReactionHtml(reaction, approved) {
+  const presentationLabel = {
+    tv: 'TV NEWS • LIVE',
+    newspaper: 'FRONT PAGE',
+    social: 'COMMUNITY POST',
+  }[reaction.presentation];
+  const sentiment = approved ? 'Positive local response' : 'Critical local response';
+  return `<article class="public-reaction-card ${reaction.presentation} ${approved ? 'positive' : 'negative'}" aria-label="${escapeHtml(sentiment)} from ${escapeHtml(reaction.source)}"><header class="public-reaction-meta"><span class="public-reaction-format">${presentationLabel}</span><span class="public-reaction-source">${escapeHtml(reaction.source)}</span></header><h2>${escapeHtml(reaction.headline)}</h2><p>${escapeHtml(reaction.detail)}</p></article>`;
+}
+
 async function showFeedback(trial, feedback) {
   const isGroup = trial.type === 'group';
-  const message = isGroup
-    ? (feedback.approved ? `${trial.name} standards for fair disaster support met.` : `${trial.name} standards for fair support not met.`)
-    : (feedback.approved ? `${trial.name} judged that your allocation treated their recovery needs fairly.` : `${trial.name} judged that your allocation did not treat their recovery needs fairly.`);
   const visibility = isGroup ? '' : `<p class="private-visibility">Decision only visible to you and ${trial.name}.</p>`;
-  const requestFeedback = !isGroup && trial.request
-    ? `<div class="request-feedback ${feedback.approved ? 'positive' : 'negative'}"><p>${trial.request[feedback.approved ? 'positiveFeedback' : 'negativeFeedback'].replace('{name}', escapeHtml(trial.name))}</p>${feedback.approved ? '' : `<p>${trial.request.negativeConsequence.replace('{name}', escapeHtml(trial.name))}</p>`}</div>`
+  const individualFeedback = !isGroup && trial.request ? trial.request.feedback[feedback.approved ? 'positive' : 'negative'] : null;
+  const requestFeedback = individualFeedback
+    ? `<div class="request-feedback ${feedback.approved ? 'positive' : 'negative'}"><span class="resident-feedback-label">${escapeHtml(individualFeedback.label)}</span><p>${escapeHtml(individualFeedback.detail)}</p></div>`
     : '';
   const recordUpdate = isGroup
     ? `<p class="accountability-update ${feedback.approved ? 'positive' : 'negative'}" role="status">This decision has ${feedback.approved ? 'improved' : 'negatively affected'} your accountability record.</p>`
     : '';
-  const feedbackHeading = isGroup ? `<h2 class="feedback ${feedback.approved ? 'good' : 'bad'}">${message}</h2>` : '';
+  const publicReaction = isGroup ? publicReactionHtml(feedback.public_reaction, feedback.approved) : '';
   const recordingSource = `<div class="decision-recorded-source ${isGroup ? 'public' : 'private'}"><span class="decision-recorded-token">${isGroup ? 'PUBLIC DECISION' : 'PRIVATE DECISION'}</span></div>`;
   const feedbackImage = isGroup ? trial.image : (feedback.approved ? trial.positiveFeedbackImage : trial.negativeFeedbackImage);
-  renderTask(`<div class="feedback-layout ${isGroup ? 'service-feedback' : 'resident-feedback'}"><section class="feedback-details decision-card">${feedbackHeading}${requestFeedback}${recordingSource}${visibility}${recordUpdate}<p class="decision-recording-status" role="status">Recording decision…</p><div class="actions"><button id="continue" class="primary" disabled>Continue</button></div></section><aside class="feedback-target recipient-panel" aria-label="Recipient"><span class="recipient-context-label">Recipient</span>${targetCard(trial, !isGroup, feedbackImage)}</aside></div>`);
+  const feedbackDetails = isGroup ? `${publicReaction}${recordingSource}${recordUpdate}` : `${requestFeedback}${recordingSource}${visibility}`;
+  const feedbackTarget = targetCard(trial, false, feedbackImage);
+  renderTask(`<div class="feedback-layout ${isGroup ? 'service-feedback' : 'resident-feedback'}"><section class="feedback-details decision-card">${feedbackDetails}<p class="decision-recording-status" role="status">Recording decision…</p><div class="actions"><button id="continue" class="primary" disabled>Continue</button></div></section><aside class="feedback-target recipient-panel" aria-label="Recipient"><span class="recipient-context-label">Recipient</span>${feedbackTarget}</aside></div>`);
   await animateDecisionRecorded(isGroup);
   await waitForButton('#continue');
 }
@@ -678,7 +765,7 @@ async function runTrials() {
     const feedback = feedbackFor(trial, allocation.choice, hidden);
     balance += allocation.choice.self_amount;
     taskStatus.personalFund = balance;
-    await fetchingEvaluation();
+    await fetchingEvaluation(trial);
     if (trial.type === 'group') {
       taskStatus.publicDecisionsReviewed += 1;
       if (feedback.approved) taskStatus.approvedPublicDecisions += 1;
@@ -710,12 +797,18 @@ async function runTrials() {
       target_name: trial.name,
       individual_request_id: trial.request ? trial.request.id : '',
       individual_request_text: trial.request ? trial.request.allocationText : '',
-      individual_request_positive_feedback: trial.request ? trial.request.positiveFeedback : '',
-      individual_request_negative_feedback: trial.request ? trial.request.negativeFeedback : '',
-      individual_request_negative_consequence: trial.request ? trial.request.negativeConsequence : '',
+      individual_request_positive_feedback: trial.request ? trial.request.feedback.positive.detail : '',
+      individual_request_negative_feedback: trial.request ? trial.request.feedback.negative.detail : '',
+      individual_request_negative_consequence: '',
       individual_request_feedback_shown: trial.request
-        ? (feedback.approved ? trial.request.positiveFeedback : `${trial.request.negativeFeedback} ${trial.request.negativeConsequence}`).replaceAll('{name}', trial.name)
+        ? `${trial.request.feedback[feedback.approved ? 'positive' : 'negative'].label}: ${trial.request.feedback[feedback.approved ? 'positive' : 'negative'].detail}`
         : '',
+      individual_feedback_label: trial.request ? trial.request.feedback[feedback.approved ? 'positive' : 'negative'].label : '',
+      individual_feedback_detail: trial.request ? trial.request.feedback[feedback.approved ? 'positive' : 'negative'].detail : '',
+      public_reaction_source: feedback.public_reaction ? feedback.public_reaction.source : '',
+      public_reaction_headline: feedback.public_reaction ? feedback.public_reaction.headline : '',
+      public_reaction_detail: feedback.public_reaction ? feedback.public_reaction.detail : '',
+      public_reaction_presentation: feedback.public_reaction ? feedback.public_reaction.presentation : '',
       evaluator_group: feedback.evaluator_group,
       strict_lenient_assignment: feedback.strict_lenient_assignment,
       self_amount: allocation.choice.self_amount,
