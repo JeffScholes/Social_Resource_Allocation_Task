@@ -17,6 +17,11 @@ and 12 present on-screen text with matching narration in `assets/audio/`; the
 screen-11 example remains on screen only until its demonstration video is
 added.
 
+Feedback screens also play a brief original, non-verbal cue. Service cues match
+the randomly selected TV, newspaper, or social-media presentation and its
+positive/negative response; individual cues match the resident's fair/not-fair
+evaluation. The full cue library is documented in `assets/audio/feedback/`.
+
 For GitHub Pages pre-pilots, this folder uses its own pinned PsychoJS runtime
 under `lib/`. Results are downloaded as a CSV for the participant to return
 using the study's approved procedure.

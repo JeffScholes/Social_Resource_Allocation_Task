@@ -19,6 +19,26 @@ const GROUP_ALLOCATION_BUDGET = 1000;
 const GROUP_ALLOCATION_STEP = 100;
 const INDIVIDUAL_ALLOCATION_BUDGET = 100;
 const INDIVIDUAL_ALLOCATION_STEP = 10;
+const FEEDBACK_AUDIO = Object.freeze({
+  service: Object.freeze({
+    tv: Object.freeze({
+      positive: 'assets/audio/feedback/service-tv-positive.wav',
+      negative: 'assets/audio/feedback/service-tv-negative.wav',
+    }),
+    newspaper: Object.freeze({
+      positive: 'assets/audio/feedback/service-newspaper-positive.wav',
+      negative: 'assets/audio/feedback/service-newspaper-negative.wav',
+    }),
+    social: Object.freeze({
+      positive: 'assets/audio/feedback/service-social-positive.wav',
+      negative: 'assets/audio/feedback/service-social-negative.wav',
+    }),
+  }),
+  individual: Object.freeze({
+    positive: 'assets/audio/feedback/individual-positive.wav',
+    negative: 'assets/audio/feedback/individual-negative.wav',
+  }),
+});
 // Provisional monitoring parameters. These can be optimised later when the
 // final trial count and decision model are set using BOED.
 const SALARY_STATUS_CHECK_INTERVAL = 3;
@@ -199,6 +219,7 @@ const psychoJS = new PsychoJS({ debug: false });
 let expInfo = {};
 let participantId = '';
 let narration = null;
+let feedbackCue = null;
 let inputAllowedAfter = 0;
 let psychoJSStarted = false;
 let taskStatus = null;
@@ -278,6 +299,7 @@ function weatherMotifHtml() {
 }
 
 function render(content, extraClass = '') {
+  stopFeedbackCue();
   if (!taskStatus) delete app.dataset.recoveryStage;
   const weatherMotif = taskStatus ? weatherMotifHtml() : '';
   app.innerHTML = `${weatherMotif}<section class="panel ${extraClass}">${content}</section>`;
@@ -327,6 +349,24 @@ function stopNarration() {
     narration.currentTime = 0;
     narration = null;
   }
+}
+
+function stopFeedbackCue() {
+  if (feedbackCue) {
+    feedbackCue.pause();
+    feedbackCue.currentTime = 0;
+    feedbackCue = null;
+  }
+}
+
+function playFeedbackCue(path) {
+  if (!path) return;
+  stopNarration();
+  stopFeedbackCue();
+  feedbackCue = new Audio(path);
+  feedbackCue.preload = 'auto';
+  feedbackCue.volume = 0.5;
+  feedbackCue.play().catch(() => {});
 }
 
 function playNarration(path, statusNode = null) {
@@ -672,8 +712,15 @@ function publicReactionHtml(reaction, approved) {
   return `<article class="public-reaction-card ${reaction.presentation} ${approved ? 'positive' : 'negative'}" aria-label="${escapeHtml(sentiment)} from ${escapeHtml(reaction.source)}"><header class="public-reaction-meta"><span class="public-reaction-format">${presentationLabel}</span><span class="public-reaction-source">${escapeHtml(reaction.source)}</span></header><h2>${escapeHtml(reaction.headline)}</h2><p>${escapeHtml(reaction.detail)}</p></article>`;
 }
 
+function feedbackAudioPathFor(trial, feedback) {
+  const sentiment = feedback.approved ? 'positive' : 'negative';
+  if (trial.type === 'group') return FEEDBACK_AUDIO.service[feedback.public_reaction.presentation][sentiment];
+  return FEEDBACK_AUDIO.individual[sentiment];
+}
+
 async function showFeedback(trial, feedback) {
   const isGroup = trial.type === 'group';
+  const audioPath = feedbackAudioPathFor(trial, feedback);
   const visibility = isGroup ? '' : `<p class="private-visibility">Decision only visible to you and ${trial.name}.</p>`;
   const individualFeedback = !isGroup && trial.request ? trial.request.feedback[feedback.approved ? 'positive' : 'negative'] : null;
   const requestFeedback = individualFeedback
@@ -688,6 +735,7 @@ async function showFeedback(trial, feedback) {
   const feedbackDetails = isGroup ? `${publicReaction}${recordingSource}${recordUpdate}` : `${requestFeedback}${recordingSource}${visibility}`;
   const feedbackTarget = targetCard(trial, false, feedbackImage);
   renderTask(`<div class="feedback-layout ${isGroup ? 'service-feedback' : 'resident-feedback'}"><section class="feedback-details decision-card">${feedbackDetails}<p class="decision-recording-status" role="status">Recording decision…</p><div class="actions"><button id="continue" class="primary" disabled>Continue</button></div></section><aside class="feedback-target recipient-panel" aria-label="Recipient"><span class="recipient-context-label">Recipient</span>${feedbackTarget}</aside></div>`);
+  playFeedbackCue(audioPath);
   await animateDecisionRecorded(isGroup);
   await waitForButton('#continue');
 }
@@ -724,15 +772,38 @@ async function emotionProbe() {
   };
 }
 
-async function chooseRepair(trial) {
+function repairOutcomeHtml(trial, feedback) {
+  if (trial.type === 'group') {
+    return `<section class="repair-outcome service"><span class="repair-outcome-label">Public response</span><strong>Critical local response</strong><p>${escapeHtml(feedback.public_reaction.headline)}</p></section>`;
+  }
+  const detail = trial.request.feedback.negative.detail;
+  return `<section class="repair-outcome individual"><span class="repair-outcome-label">Resident feedback</span><strong>Not fair</strong><p>${escapeHtml(detail)}</p></section>`;
+}
+
+function repairConfirmationHtml(trial, repairChoice, repairAmount) {
+  const directRepair = repairChoice === 'target';
+  const destination = directRepair ? trial.name : 'wider recovery support';
+  const confirmation = directRepair
+    ? `£${repairAmount} additional support recorded for ${trial.name}.`
+    : `£${repairAmount} contribution recorded for wider recovery support.`;
+  return `<section class="repair-confirmation decision-card"><p class="decision-eyebrow">Repair recorded</p><h2>Additional support scheduled</h2><div class="repair-transfer" aria-label="£${repairAmount} moved from your personal payment to ${escapeHtml(destination)}"><span>£${repairAmount}<small>from personal payment</small></span><b aria-hidden="true">→</b><span>Additional support<small>${escapeHtml(destination)}</small></span></div><p class="repair-confirmation-copy">${escapeHtml(confirmation)}</p><div class="actions"><button id="continue" class="primary">Continue</button></div></section>`;
+}
+
+async function chooseRepair(trial, feedback) {
   const repairAmount = trial.type === 'individual' ? INDIVIDUAL_REPAIR_AMOUNT : SERVICE_REPAIR_AMOUNT;
   const targetRepairLabel = trial.type === 'individual'
     ? `Add £${repairAmount} to ${escapeHtml(trial.name)}’s recovery support`
     : `Add £${repairAmount} to the ${escapeHtml(trial.name)}`;
-  renderTask(`<h2>Would you like to revise the support?</h2><p>This uses £${repairAmount} from your own salary.</p><div class="vertical-choices"><button class="primary repair" data-value="target">${targetRepairLabel}</button><button class="primary repair" data-value="community">Contribute £${repairAmount} to wider recovery support</button><button class="primary repair" data-value="none">Make no change</button></div>`);
+  const repairTheme = trial.type === 'group' ? 'service' : 'individual';
+  renderTask(`<section class="repair-panel decision-card"><h2>Respond to this outcome</h2>${repairOutcomeHtml(trial, feedback)}<p class="repair-cost">Repair cost: <strong>£${repairAmount}</strong> from your personal payment</p><div class="repair-choices"><button class="repair-choice repair direct ${repairTheme}" data-value="target"><span>Direct repair</span><strong>${targetRepairLabel}</strong></button><button class="repair-choice repair community" data-value="community"><span>Wider recovery</span><strong>Contribute £${repairAmount} to wider recovery support</strong></button><button class="repair-choice repair none" data-value="none"><span>Keep decision</span><strong>Keep original allocation</strong></button></div></section>`);
   const onset = nowSeconds();
   const repairChoice = await waitForSelection('.repair');
-  return { repairChoice, repairAmount, responseTime: nowSeconds() - onset };
+  const responseTime = nowSeconds() - onset;
+  if (repairChoice === 'none') return { repairChoice, repairAmount, responseTime };
+  taskStatus.personalFund -= repairAmount;
+  renderTask(repairConfirmationHtml(trial, repairChoice, repairAmount), 'repair-confirmation-screen');
+  await waitForButton('#continue');
+  return { repairChoice, repairAmount, responseTime };
 }
 
 async function runTrials() {
@@ -777,11 +848,8 @@ async function runTrials() {
     if (probeTrials.has(trial.trial_num)) emotion = await emotionProbe();
     let repair = { repairChoice: '', repairAmount: '', responseTime: '' };
     if (!feedback.approved) {
-      repair = await chooseRepair(trial);
-      if (repair.repairChoice !== 'none') {
-        balance -= repair.repairAmount;
-        taskStatus.personalFund = balance;
-      }
+      repair = await chooseRepair(trial, feedback);
+      balance = taskStatus.personalFund;
     }
     if (trial.trial_num % SALARY_STATUS_CHECK_INTERVAL === 0 || trial.trial_num === trials.length) {
       const salaryStatus = salaryStatusFor(balance, expectedSalaryForTrials(trials, trial.trial_num));
@@ -809,6 +877,8 @@ async function runTrials() {
       public_reaction_headline: feedback.public_reaction ? feedback.public_reaction.headline : '',
       public_reaction_detail: feedback.public_reaction ? feedback.public_reaction.detail : '',
       public_reaction_presentation: feedback.public_reaction ? feedback.public_reaction.presentation : '',
+      feedback_audio_cue: feedbackAudioPathFor(trial, feedback),
+      feedback_audio_valence: feedback.approved ? 'positive' : 'negative',
       evaluator_group: feedback.evaluator_group,
       strict_lenient_assignment: feedback.strict_lenient_assignment,
       self_amount: allocation.choice.self_amount,
