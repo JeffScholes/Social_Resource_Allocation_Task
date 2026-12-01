@@ -199,10 +199,10 @@ const INTRO_DIAGRAMS = {
     <div class="evaluation-path"><div class="diagram-card diagram-individual">AFFECTED RESIDENTS</div><div class="diagram-arrow">↓</div><div class="diagram-card diagram-evaluation">FAIR TREATMENT<span>Did the allocation meet the resident's needs fairly?</span></div></div>
   </div>`,
   trialFlow: `<div class="instruction-diagram flow-diagram" role="img" aria-label="The trial sequence is choose a split, predict the response, rate confidence, see feedback, and repair only after a negative evaluation.">
-    <div class="flow-steps"><div class="flow-step"><span>1</span>Choose split</div><b>→</b><div class="flow-step"><span>2</span>Predict response</div><b>→</b><div class="flow-step"><span>3</span>Confidence</div><b>→</b><div class="flow-step"><span>4</span>Feedback</div><b>→</b><div class="flow-step"><span>5</span>Repair only after negative evaluation</div></div><p class="diagram-note">Occasionally you will rate how you feel.</p>
+    <div class="flow-steps"><div class="flow-step">Allocate</div><b>→</b><div class="flow-step">Predict response</div><b>→</b><div class="flow-step">Confidence</div><b>→</b><div class="flow-step">Feedback</div><b>→</b><div class="flow-step">Respond to the outcome, if negative</div></div><p class="diagram-note">Occasionally you will rate how you feel.</p>
   </div>`,
-  visibility: `<div class="instruction-diagram visibility-diagram" role="img" aria-label="Service decisions are public and update the recovery accountability record. Resident decisions are private.">
-    <div class="visibility-path"><div class="diagram-card diagram-group">SERVICE DECISION</div><div class="diagram-arrow">↓</div><div class="diagram-card diagram-record">ACCOUNTABILITY RECORD<div class="mini-record"><span></span></div></div></div>
+  visibility: `<div class="instruction-diagram visibility-diagram" role="img" aria-label="Service decisions receive public coverage and update the recovery accountability record. Resident decisions are private.">
+    <div class="visibility-path"><div class="diagram-card diagram-group">SERVICE DECISION</div><div class="diagram-arrow">↓</div><div class="diagram-card diagram-group">PUBLIC COVERAGE</div><div class="diagram-arrow">↓</div><div class="diagram-card diagram-record">ACCOUNTABILITY RECORD<div class="mini-record"><span></span></div></div></div>
     <div class="visibility-path"><div class="diagram-card diagram-individual">RESIDENT DECISION</div><div class="diagram-arrow">↓</div><div class="diagram-card diagram-private">PRIVATE<span>Only you and the resident</span></div></div>
   </div>`,
   bonus: `<div class="instruction-diagram bonus-diagram" role="img" aria-label="Your personal payment and accountability record contribute to a potential final payment.">
@@ -211,7 +211,7 @@ const INTRO_DIAGRAMS = {
   progress: `<div class="instruction-diagram dashboard-diagram" role="img" aria-label="Task header showing your personal payment and payment status together, accountability record, and a visual recovery programme progress map.">
     <div class="dashboard-preview"><div class="dashboard-status-stack"><div class="dashboard-card dashboard-payment"><span>Personal payment</span><strong>£3,400</strong><small>Payment status</small><b>On track</b></div><div class="dashboard-card dashboard-record"><span>Accountability record</span><div class="mini-record"><span></span></div></div></div><div class="dashboard-card dashboard-programme"><span class="dashboard-programme-title">Town rebuild progress</span><img src="assets/images/recovery-stage-1.png" alt=""><div class="mini-rebuild-progress"><span></span></div></div></div><p class="diagram-note dashboard-note">These indicators will remain visible throughout the task.</p>
   </div>`,
-  ready: `<div class="instruction-diagram ready-diagram" role="img" aria-label="You are ready to allocate funds, predict a response, and see feedback."><div class="flow-step">Allocate funds</div><b>→</b><div class="flow-step">Predict</div><b>→</b><div class="flow-step">See feedback</div></div>`,
+  ready: `<div class="instruction-diagram ready-diagram" role="img" aria-label="You are ready to allocate funds, predict a response, see feedback, and respond if needed."><div class="flow-step">Allocate</div><b>→</b><div class="flow-step">Predict</div><b>→</b><div class="flow-step">See feedback</div><b>→</b><div class="flow-step">Respond if needed</div></div>`,
 };
 
 const app = document.querySelector('#app');
