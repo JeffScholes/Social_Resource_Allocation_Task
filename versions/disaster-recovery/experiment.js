@@ -488,13 +488,7 @@ async function showProfiles(title, subtitle, targets, theme, audioPath = null) {
 
 async function showDemo() {
   render(`<h2>Example round</h2>
-    <p class="instruction-body">Suppose you allocate £600 to your personal payment and £400 to the Temporary Shelter Fund. You would then predict whether the service considers £400 fair, rate your confidence, and see its feedback.</p>
-    <div class="allocation" aria-label="Example allocation: personal payment £600; recovery support £400.">
-      <span class="allocation-labels"><span>PERSONAL PAYMENT</span><span>RECOVERY SUPPORT</span></span>
-      <span class="allocation-amounts"><span>£600</span><span>£400</span></span>
-      <span class="allocation-bar" aria-hidden="true"><span class="allocation-keep" style="width: 60%"></span><span class="allocation-give" style="width: 40%"></span></span>
-    </div>
-    <p class="instruction-body">If the feedback is negative, you can add £300 to the same recipient, contribute £300 to wider recovery support, or make no change. An added contribution reduces your personal payment by £300.</p>
+    <p class="instruction-body">PLACEHOLDER — WILL CONTAIN VIDEO AND AUDIO DEMO ROUND</p>
     <div class="actions"><button id="continue" class="primary">Continue</button></div>`);
   await waitForButton('#continue');
 }
