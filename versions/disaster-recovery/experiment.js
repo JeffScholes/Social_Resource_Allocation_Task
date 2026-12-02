@@ -195,7 +195,7 @@ const INTRO_DIAGRAMS = {
     <div class="salary-row"><span class="diagram-row-label">SERVICE ROUND</span><div class="salary-split"><div class="diagram-card diagram-budget">£1,000</div><span class="diagram-arrow horizontal">→</span><div class="diagram-card diagram-salary">PERSONAL PAYMENT</div><span class="diagram-plus">+</span><div class="diagram-card diagram-group">RECOVERY SERVICE</div></div></div>
   </div>`,
   evaluations: `<div class="instruction-diagram evaluations-diagram" role="img" aria-label="Recovery services evaluate decisions against their fair-support standards. Affected residents evaluate whether their needs were treated fairly.">
-    <div class="evaluation-path"><div class="diagram-card diagram-group">RECOVERY SERVICES</div><div class="diagram-arrow">↓</div><div class="diagram-card diagram-evaluation">FAIR SUPPORT<span>Did the allocation meet the service's standard?</span></div></div>
+    <div class="evaluation-path"><div class="diagram-card diagram-group">RECOVERY SERVICES</div><div class="diagram-arrow">↓</div><div class="diagram-card diagram-evaluation">FAIR SUPPORT<span>Did the allocation meet the public's standard?</span></div></div>
     <div class="evaluation-path"><div class="diagram-card diagram-individual">AFFECTED RESIDENTS</div><div class="diagram-arrow">↓</div><div class="diagram-card diagram-evaluation">FAIR TREATMENT<span>Did the allocation meet the resident's needs fairly?</span></div></div>
   </div>`,
   trialFlow: `<div class="instruction-diagram flow-diagram" role="img" aria-label="The trial sequence is choose a split, predict the response, rate confidence, see feedback, and repair only after a negative evaluation.">
