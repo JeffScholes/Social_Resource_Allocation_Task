@@ -19,24 +19,21 @@ const GROUP_ALLOCATION_BUDGET = 1000;
 const GROUP_ALLOCATION_STEP = 100;
 const INDIVIDUAL_ALLOCATION_BUDGET = 100;
 const INDIVIDUAL_ALLOCATION_STEP = 10;
+const FEEDBACK_CUE_MAX_DURATION_SECONDS = 2.5;
 const FEEDBACK_AUDIO = Object.freeze({
   service: Object.freeze({
-    tv: Object.freeze({
-      positive: 'assets/audio/feedback/service-tv-positive.wav',
-      negative: 'assets/audio/feedback/service-tv-negative.wav',
-    }),
-    newspaper: Object.freeze({
-      positive: 'assets/audio/feedback/service-newspaper-positive.wav',
-      negative: 'assets/audio/feedback/service-newspaper-negative.wav',
-    }),
-    social: Object.freeze({
-      positive: 'assets/audio/feedback/service-social-positive.wav',
-      negative: 'assets/audio/feedback/service-social-negative.wav',
-    }),
+    positive: 'assets/audio/feedback/crowd-positive.wav',
+    negative: 'assets/audio/feedback/crowd-negative.wav',
   }),
   individual: Object.freeze({
-    positive: 'assets/audio/feedback/individual-positive.wav',
-    negative: 'assets/audio/feedback/individual-negative.wav',
+    morgan: Object.freeze({
+      positive: 'assets/audio/feedback/morgan-positive.wav',
+      negative: 'assets/audio/feedback/morgan-negative.wav',
+    }),
+    rowan: Object.freeze({
+      positive: 'assets/audio/feedback/rowan-positive.wav',
+      negative: 'assets/audio/feedback/rowan-negative.wav',
+    }),
   }),
 });
 const PROGRESS_MONITOR_COUNT = 5;
@@ -231,6 +228,7 @@ let expInfo = {};
 let participantId = '';
 let narration = null;
 let feedbackCue = null;
+let feedbackCueStopTimer = null;
 let inputAllowedAfter = 0;
 let psychoJSStarted = false;
 let taskStatus = null;
@@ -335,13 +333,30 @@ function accountabilityRecordHtml() {
     : `<div class="record-meter" role="progressbar" aria-label="Recovery accountability record: ${approvedPublicDecisions} approved public service decisions out of ${totalPublicDecisions}" aria-valuemin="0" aria-valuemax="${totalPublicDecisions}" aria-valuenow="${approvedPublicDecisions}"><span class="record-marker" style="left: ${5 + ((approvedPublicDecisions / totalPublicDecisions) * 90)}%"></span></div>`;
 }
 
+function accountabilitySummaryHtml() {
+  const { publicDecisionsReviewed, approvedPublicDecisions } = taskStatus;
+  const approvalRate = publicDecisionsReviewed === 0
+    ? 0.5
+    : approvedPublicDecisions / publicDecisionsReviewed;
+  let summary = 'Public response to your service decisions is mixed.';
+  if (approvalRate <= 1 / 3) {
+    summary = 'Public response to your service decisions is poor.';
+  } else if (approvalRate >= 2 / 3) {
+    summary = 'Public response to your service decisions is positive.';
+  }
+  return `<p class="accountability-summary">${summary}</p>`;
+}
+
 function progressMonitorHtml(monitorIndex) {
   const { personalFund, salaryStatus } = taskStatus;
   const salaryStatusClass = salaryStatus === 'Below expected' ? 'payment-status-below' : '';
+  const salaryStatusMessage = salaryStatus === 'Below expected'
+    ? 'Your salary is below expected'
+    : 'Your salary is on track';
   return `<section class="progress-monitor"><p class="decision-eyebrow">Progress monitor</p><h2>Task progress</h2>
     <div class="progress-monitor-grid"><div class="progress-monitor-status">
-      <section class="progress-monitor-card payment-summary"><span class="progress-monitor-label">Personal payment</span><strong>£${personalFund.toFixed(2)}</strong><span class="payment-status-label">Payment status</span><strong class="payment-status-value ${salaryStatusClass}">${escapeHtml(salaryStatus)}</strong></section>
-      <section class="progress-monitor-card progress-monitor-record"><span class="progress-monitor-label">Accountability record</span>${accountabilityRecordHtml()}</section>
+      <section class="progress-monitor-card payment-summary"><span class="progress-monitor-label">Personal payment</span><strong>£${personalFund.toFixed(2)}</strong><strong class="payment-status-value ${salaryStatusClass}">${salaryStatusMessage}</strong></section>
+      <section class="progress-monitor-card progress-monitor-record"><span class="progress-monitor-label">Accountability record</span>${accountabilityRecordHtml()}${accountabilitySummaryHtml()}</section>
     </div>${recoveryProgressHtml(monitorIndex)}</div>
     <div class="actions"><button id="continue" class="primary">Continue</button></div>
   </section>`;
@@ -384,6 +399,10 @@ function stopNarration() {
 }
 
 function stopFeedbackCue() {
+  if (feedbackCueStopTimer !== null) {
+    window.clearTimeout(feedbackCueStopTimer);
+    feedbackCueStopTimer = null;
+  }
   if (feedbackCue) {
     feedbackCue.pause();
     feedbackCue.currentTime = 0;
@@ -395,10 +414,18 @@ function playFeedbackCue(path) {
   if (!path) return;
   stopNarration();
   stopFeedbackCue();
-  feedbackCue = new Audio(path);
-  feedbackCue.preload = 'auto';
-  feedbackCue.volume = 0.5;
-  feedbackCue.play().catch(() => {});
+  const cue = new Audio(path);
+  feedbackCue = cue;
+  cue.preload = 'auto';
+  cue.volume = 0.5;
+  cue.addEventListener('ended', () => {
+    if (feedbackCue === cue) stopFeedbackCue();
+  }, { once: true });
+  cue.addEventListener('play', () => {
+    if (feedbackCue !== cue) return;
+    feedbackCueStopTimer = window.setTimeout(stopFeedbackCue, FEEDBACK_CUE_MAX_DURATION_SECONDS * 1000);
+  }, { once: true });
+  cue.play().catch(() => {});
 }
 
 function playNarration(path, statusNode = null) {
@@ -740,8 +767,8 @@ function publicReactionHtml(reaction, approved) {
 
 function feedbackAudioPathFor(trial, feedback) {
   const sentiment = feedback.approved ? 'positive' : 'negative';
-  if (trial.type === 'group') return FEEDBACK_AUDIO.service[feedback.public_reaction.presentation][sentiment];
-  return FEEDBACK_AUDIO.individual[sentiment];
+  if (trial.type === 'group') return FEEDBACK_AUDIO.service[sentiment];
+  return FEEDBACK_AUDIO.individual[trial.id][sentiment];
 }
 
 async function showFeedback(trial, feedback) {
