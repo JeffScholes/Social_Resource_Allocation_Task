@@ -474,7 +474,6 @@ async function showProfiles(title, subtitle, targets, theme, audioPath = null) {
     <article class="profile ${theme}">
       <img src="${target.image}" alt="${escapeHtml(target.name)}">
       <h3>${escapeHtml(target.name)}</h3>
-      <p>${escapeHtml(target.description)}</p>
     </article>`).join('');
   const subtitleHtml = subtitle ? `<p class="instruction-body">${subtitle}</p>` : '';
   render(`<h2>${title}</h2>${subtitleHtml}
