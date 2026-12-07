@@ -39,6 +39,7 @@ const FEEDBACK_AUDIO = Object.freeze({
     negative: 'assets/audio/feedback/individual-negative.wav',
   }),
 });
+const PROGRESS_MONITOR_COUNT = 5;
 // Provisional monitoring parameters. These can be optimised later when the
 // final trial count and decision model are set using BOED.
 const SALARY_STATUS_CHECK_INTERVAL = 3;
@@ -194,22 +195,32 @@ const INTRO_DIAGRAMS = {
     <div class="salary-row"><span class="diagram-row-label">RESIDENT ROUND</span><div class="salary-split"><div class="diagram-card diagram-budget">£100</div><span class="diagram-arrow horizontal">→</span><div class="diagram-card diagram-salary">PERSONAL PAYMENT</div><span class="diagram-plus">+</span><div class="diagram-card diagram-individual">RESIDENT SUPPORT</div></div></div>
     <div class="salary-row"><span class="diagram-row-label">SERVICE ROUND</span><div class="salary-split"><div class="diagram-card diagram-budget">£1,000</div><span class="diagram-arrow horizontal">→</span><div class="diagram-card diagram-salary">PERSONAL PAYMENT</div><span class="diagram-plus">+</span><div class="diagram-card diagram-group">RECOVERY SERVICE</div></div></div>
   </div>`,
-  evaluations: `<div class="instruction-diagram evaluations-diagram" role="img" aria-label="Recovery services evaluate decisions against their fair-support standards. Affected residents evaluate whether their needs were treated fairly.">
-    <div class="evaluation-path"><div class="diagram-card diagram-group">RECOVERY SERVICES</div><div class="diagram-arrow">↓</div><div class="diagram-card diagram-evaluation">FAIR SUPPORT<span>Did the allocation meet the public's standard?</span></div></div>
-    <div class="evaluation-path"><div class="diagram-card diagram-individual">AFFECTED RESIDENTS</div><div class="diagram-arrow">↓</div><div class="diagram-card diagram-evaluation">FAIR TREATMENT<span>Did the allocation meet the resident's needs fairly?</span></div></div>
+  evaluations: `<div class="instruction-diagram evaluations-diagram" role="img" aria-label="Public response asks whether the public agree. Resident response asks whether the resident was treated fairly.">
+    <div class="evaluation-path"><div class="diagram-card diagram-group">RECOVERY SERVICES</div><div class="diagram-arrow">↓</div><div class="diagram-card diagram-evaluation">Do the public agree?</div></div>
+    <div class="evaluation-path"><div class="diagram-card diagram-individual">AFFECTED RESIDENTS</div><div class="diagram-arrow">↓</div><div class="diagram-card diagram-evaluation">Was the resident treated fairly?</div></div>
   </div>`,
-  trialFlow: `<div class="instruction-diagram flow-diagram" role="img" aria-label="The trial sequence is choose a split, predict the response, rate confidence, see feedback, and repair only after a negative evaluation.">
-    <div class="flow-steps"><div class="flow-step">Allocate</div><b>→</b><div class="flow-step">Predict response</div><b>→</b><div class="flow-step">Confidence</div><b>→</b><div class="flow-step">Feedback</div><b>→</b><div class="flow-step">Respond to the outcome, if negative</div></div><p class="diagram-note">Occasionally you will rate how you feel.</p>
+  trialFlow: `<div class="instruction-diagram flow-diagram" role="img" aria-label="The trial sequence is choose a split, predict the response, rate confidence, see feedback, and respond after negative feedback.">
+    <div class="flow-steps">
+      <div class="flow-step"><span class="flow-label">Allocate</span><svg class="flow-icon" viewBox="0 0 100 58" aria-hidden="true"><circle class="flow-icon-neutral-fill" cx="50" cy="12" r="10"/><text x="50" y="17" text-anchor="middle">£</text><path class="flow-icon-line" d="M50 23v10M50 33H24M50 33h26M24 33v4M76 33v4"/><rect class="flow-icon-neutral-fill" x="8" y="38" width="32" height="13" rx="3"/><rect class="flow-icon-teal-fill" x="60" y="38" width="32" height="13" rx="3"/></svg></div>
+      <b>→</b>
+      <div class="flow-step flow-step-prediction"><span class="flow-label">Predict response</span><svg class="flow-icon" viewBox="0 0 100 58" aria-hidden="true"><path class="flow-icon-bubble" d="M17 9h66a7 7 0 0 1 7 7v20a7 7 0 0 1-7 7H51L39 51v-8H17a7 7 0 0 1-7-7V16a7 7 0 0 1 7-7Z"/><path class="flow-icon-line" d="M29 33a21 21 0 0 1 42 0M31 34h38"/><path class="flow-icon-teal-line" d="M31 34h24"/><circle class="flow-icon-pointer" cx="55" cy="34" r="3"/></svg></div>
+      <b>→</b>
+      <div class="flow-step"><span class="flow-label">Confidence</span><svg class="flow-icon" viewBox="0 0 100 58" aria-hidden="true"><path class="flow-icon-line" d="M25 42a25 25 0 0 1 50 0"/><path class="flow-icon-teal-line" d="M29 42a21 21 0 0 1 31-19"/><path class="flow-icon-line" d="M25 44h50"/><path class="flow-icon-pointer-line" d="M50 42 63 27"/><circle class="flow-icon-pointer" cx="50" cy="42" r="3"/></svg></div>
+      <b>→</b>
+      <div class="flow-step"><span class="flow-label">Feedback</span><svg class="flow-icon" viewBox="0 0 100 58" aria-hidden="true"><rect class="flow-icon-paper" x="10" y="8" width="53" height="40" rx="3"/><path class="flow-icon-line" d="M19 18h34M19 25h28M19 32h22M19 39h27"/><path class="flow-icon-bubble flow-icon-amber-fill" d="M72 25h15a5 5 0 0 1 5 5v8a5 5 0 0 1-5 5h-7l-5 5v-5h-3a5 5 0 0 1-5-5v-8a5 5 0 0 1 5-5Z"/></svg></div>
+      <div class="flow-conditional-arrow" aria-hidden="true"><span>for negative feedback</span><i></i></div>
+      <div class="flow-step"><span class="flow-label">Respond</span><svg class="flow-icon" viewBox="0 0 100 58" aria-hidden="true"><circle class="flow-icon-neutral-fill" cx="24" cy="29" r="11"/><text x="24" y="34" text-anchor="middle">£</text><path class="flow-icon-dashed-line" d="M38 29h28"/><path class="flow-icon-teal-line" d="m61 23 7 6-7 6"/><rect class="flow-icon-teal-fill" x="72" y="19" width="20" height="20" rx="4"/></svg></div>
+    </div><p class="diagram-note">Occasionally you will rate how you feel.</p>
   </div>`,
-  visibility: `<div class="instruction-diagram visibility-diagram" role="img" aria-label="Service decisions receive public coverage and update the recovery accountability record. Resident decisions are private.">
-    <div class="visibility-path"><div class="diagram-card diagram-group">SERVICE DECISION</div><div class="diagram-arrow">↓</div><div class="diagram-card diagram-group">PUBLIC COVERAGE</div><div class="diagram-arrow">↓</div><div class="diagram-card diagram-record">ACCOUNTABILITY RECORD<div class="mini-record"><span></span></div></div></div>
+  visibility: `<div class="instruction-diagram visibility-diagram" role="img" aria-label="Service decisions update an accountability record visible to all. Resident decisions are private.">
+    <div class="visibility-path"><div class="diagram-card diagram-group">SERVICE DECISION</div><div class="diagram-arrow">↓</div><div class="diagram-card diagram-record">ACCOUNTABILITY RECORD<div class="mini-record"><span></span></div><span>Visible to all</span></div></div>
     <div class="visibility-path"><div class="diagram-card diagram-individual">RESIDENT DECISION</div><div class="diagram-arrow">↓</div><div class="diagram-card diagram-private">PRIVATE<span>Only you and the resident</span></div></div>
   </div>`,
   bonus: `<div class="instruction-diagram bonus-diagram" role="img" aria-label="Your personal payment and accountability record contribute to a potential final payment.">
     <div class="bonus-inputs"><div class="diagram-card diagram-salary">PERSONAL PAYMENT</div><div class="diagram-plus">+</div><div class="diagram-card diagram-record">ACCOUNTABILITY RECORD</div></div><div class="diagram-arrow">↓</div><div class="diagram-card diagram-payment">POTENTIAL FINAL PAYMENT</div>
   </div>`,
   progress: `<div class="instruction-diagram dashboard-diagram" role="img" aria-label="Task header showing your personal payment and payment status together, accountability record, and a visual recovery programme progress map.">
-    <div class="dashboard-preview"><div class="dashboard-status-stack"><div class="dashboard-card dashboard-payment"><span>Personal payment</span><strong>£3,400</strong><small>Payment status</small><b>On track</b></div><div class="dashboard-card dashboard-record"><span>Accountability record</span><div class="mini-record"><span></span></div></div></div><div class="dashboard-card dashboard-programme"><span class="dashboard-programme-title">Town rebuild progress</span><img src="assets/images/recovery-stage-1.png" alt=""><div class="mini-rebuild-progress"><span></span></div></div></div><p class="diagram-note dashboard-note">These indicators will remain visible throughout the task.</p>
+    <div class="dashboard-preview"><div class="dashboard-status-stack"><div class="dashboard-card dashboard-payment"><span>Personal payment</span><strong>£3,400</strong><small>Payment status</small><b>On track</b></div><div class="dashboard-card dashboard-record"><span>Accountability record</span><div class="mini-record"><span></span></div></div></div><div class="dashboard-card dashboard-programme"><span class="dashboard-programme-title">Town rebuild progress</span><img src="assets/images/recovery-stage-1.png" alt=""><div class="mini-rebuild-progress"><span></span></div></div></div><p class="diagram-note dashboard-note">This screen will be shown periodically throughout the task.</p>
   </div>`,
   ready: `<div class="instruction-diagram ready-diagram" role="img" aria-label="You are ready to allocate funds, predict a response, see feedback, and respond if needed."><div class="flow-step">Allocate</div><b>→</b><div class="flow-step">Predict</div><b>→</b><div class="flow-step">See feedback</div><b>→</b><div class="flow-step">Respond if needed</div></div>`,
 };
@@ -274,15 +285,23 @@ function recoveryStageFor(completedTrials, totalTrials) {
   return Math.min(4, Math.floor((completedTrials / totalTrials) * 4) + 1);
 }
 
-function recoveryProgressHtml() {
-  const { completedTrials, totalTrials, recoveryStage } = taskStatus;
-  const markerPosition = 12.5 + ((recoveryStage - 1) * 25);
+function progressMonitorIndexFor(completedTrials, totalTrials) {
+  for (let index = 1; index <= PROGRESS_MONITOR_COUNT; index += 1) {
+    if (completedTrials === Math.round((totalTrials * index) / PROGRESS_MONITOR_COUNT)) return index;
+  }
+  return 0;
+}
+
+function recoveryProgressHtml(monitorIndex) {
+  const { completedTrials, totalTrials } = taskStatus;
+  const percentageComplete = Math.round((completedTrials / totalTrials) * 100);
   return `<section class="recovery-progress" aria-label="Recovery programme progress">
     <span class="recovery-progress-title">Town rebuild progress</span>
-    <div class="town-map" role="img" aria-label="Stylised town recovery map, stage ${recoveryStage} of 4.">
-      <img src="assets/images/recovery-stage-${recoveryStage}.png" alt="">
+    <div class="town-map" role="img" aria-label="Stylised town recovery map, stage ${monitorIndex} of ${PROGRESS_MONITOR_COUNT}.">
+      <img src="assets/images/recovery-stage-${monitorIndex}.png" alt="">
     </div>
-    <div class="recovery-horizon" role="progressbar" aria-label="Recovery programme progress: ${completedTrials} of ${totalTrials} rounds completed" aria-valuemin="0" aria-valuemax="${totalTrials}" aria-valuenow="${completedTrials}"><span class="recovery-fill" style="width: ${markerPosition}%"></span><span class="recovery-marker" style="left: ${markerPosition}%"></span></div>
+    <div class="recovery-horizon" role="progressbar" aria-label="Recovery programme progress: ${completedTrials} of ${totalTrials} rounds completed" aria-valuemin="0" aria-valuemax="${totalTrials}" aria-valuenow="${completedTrials}"><span class="recovery-fill" style="width: ${percentageComplete}%"></span><span class="recovery-marker" style="left: ${percentageComplete}%"></span></div>
+    <span class="recovery-progress-count">${completedTrials} of ${totalTrials} rounds completed</span>
   </section>`;
 }
 
@@ -305,31 +324,44 @@ function render(content, extraClass = '') {
   app.innerHTML = `${weatherMotif}<section class="panel ${extraClass}">${content}</section>`;
 }
 
-function taskHeaderHtml() {
-  if (!taskStatus) return '';
+function accountabilityRecordHtml() {
   const {
-    personalFund,
     totalPublicDecisions,
     publicDecisionsReviewed,
     approvedPublicDecisions,
-    salaryStatus,
-    currentTrialType,
-    accountabilityUpdate,
   } = taskStatus;
-  const recordUpdateClass = accountabilityUpdate ? `record-${accountabilityUpdate}` : '';
+  return publicDecisionsReviewed === 0
+    ? '<p class="record-empty">No public service decisions reviewed yet</p>'
+    : `<div class="record-meter" role="progressbar" aria-label="Recovery accountability record: ${approvedPublicDecisions} approved public service decisions out of ${totalPublicDecisions}" aria-valuemin="0" aria-valuemax="${totalPublicDecisions}" aria-valuenow="${approvedPublicDecisions}"><span class="record-marker" style="left: ${5 + ((approvedPublicDecisions / totalPublicDecisions) * 90)}%"></span></div>`;
+}
+
+function progressMonitorHtml(monitorIndex) {
+  const { personalFund, salaryStatus } = taskStatus;
   const salaryStatusClass = salaryStatus === 'Below expected' ? 'payment-status-below' : '';
-  const recordDisplay = currentTrialType === 'individual'
-    ? '<p class="record-private">N/A — private individual trial</p>'
-    : (publicDecisionsReviewed === 0
-      ? '<p class="record-empty">No public service decisions reviewed yet</p>'
-      : `<div class="record-meter" role="progressbar" aria-label="Recovery accountability record: ${approvedPublicDecisions} approved public service decisions out of ${totalPublicDecisions}" aria-valuemin="0" aria-valuemax="${totalPublicDecisions}" aria-valuenow="${approvedPublicDecisions}"><span class="record-marker" style="left: ${5 + ((approvedPublicDecisions / totalPublicDecisions) * 90)}%"></span></div>`);
-  return `<header class="task-header">
-    <div class="task-status-stack">
-      <section class="task-status-card payment-summary"><span class="task-status-label">Personal payment</span><strong>£${personalFund.toFixed(2)}</strong><span class="payment-status-label">Payment status</span><strong class="payment-status-value ${salaryStatusClass}">${escapeHtml(salaryStatus)}</strong></section>
-      <section class="task-status-card community-record ${recordUpdateClass}"><span class="task-status-label">Accountability record</span>${recordDisplay}</section>
-    </div>
-    ${recoveryProgressHtml()}
-  </header>`;
+  return `<section class="progress-monitor"><p class="decision-eyebrow">Progress monitor</p><h2>Task progress</h2>
+    <div class="progress-monitor-grid"><div class="progress-monitor-status">
+      <section class="progress-monitor-card payment-summary"><span class="progress-monitor-label">Personal payment</span><strong>£${personalFund.toFixed(2)}</strong><span class="payment-status-label">Payment status</span><strong class="payment-status-value ${salaryStatusClass}">${escapeHtml(salaryStatus)}</strong></section>
+      <section class="progress-monitor-card progress-monitor-record"><span class="progress-monitor-label">Accountability record</span>${accountabilityRecordHtml()}</section>
+    </div>${recoveryProgressHtml(monitorIndex)}</div>
+    <div class="actions"><button id="continue" class="primary">Continue</button></div>
+  </section>`;
+}
+
+async function showProgressMonitor(monitorIndex) {
+  app.dataset.recoveryStage = String(taskStatus.recoveryStage);
+  render(progressMonitorHtml(monitorIndex), 'progress-monitor-screen');
+  const onset = nowSeconds();
+  await waitForButton('#continue');
+  writeEvent('progress_monitor', {
+    progress_monitor_number: monitorIndex,
+    completed_trials: taskStatus.completedTrials,
+    total_trials: taskStatus.totalTrials,
+    personal_fund: taskStatus.personalFund,
+    salary_status: taskStatus.salaryStatus,
+    public_decisions_reviewed: taskStatus.publicDecisionsReviewed,
+    approved_public_decisions: taskStatus.approvedPublicDecisions,
+    response_time: nowSeconds() - onset,
+  });
 }
 
 function trialContextBadgeHtml() {
@@ -340,7 +372,7 @@ function trialContextBadgeHtml() {
 
 function renderTask(content, extraClass = '', showTrialContext = true) {
   app.dataset.recoveryStage = String(taskStatus.recoveryStage);
-  render(`${taskHeaderHtml()}${showTrialContext ? trialContextBadgeHtml() : ''}${content}`, `task-panel ${extraClass}`.trim());
+  render(`${showTrialContext ? trialContextBadgeHtml() : ''}${content}`, `task-panel ${extraClass}`.trim());
 }
 
 function stopNarration() {
@@ -582,7 +614,6 @@ function targetCard(trial, showAllocationRequest = false, imagePath = trial.imag
 
 async function chooseAllocation(trial) {
   const { budget, step, defaultRecipientSupport } = allocationSettingsFor(trial);
-  const paymentStatusAlert = taskStatus.salaryStatus === 'Below expected';
   renderTask(`<div class="trial-grid"><section class="allocation-control decision-card" aria-label="Your allocation">
     <p class="decision-eyebrow">Your allocation</p>
     <div class="allocation-values" aria-live="polite">
@@ -593,7 +624,7 @@ async function chooseAllocation(trial) {
     <input id="allocation-slider" class="allocation-slider" type="range" min="0" max="${budget}" step="${step}" value="${defaultRecipientSupport}" aria-valuetext="Personal payment £${budget - defaultRecipientSupport}; recovery support £${defaultRecipientSupport}">
     <div class="allocation-endpoints muted" aria-hidden="true"><span>Keep everything</span><span>Give everything</span></div>
     <div class="actions"><button id="confirm-allocation" class="primary">Confirm allocation</button></div>
-  </section><aside class="recipient-panel" aria-label="Recipient"><span class="recipient-context-label">Recipient</span>${targetCard(trial, true)}</aside></div>`, `allocation-screen${paymentStatusAlert ? ' payment-status-alert' : ''}`);
+  </section><aside class="recipient-panel" aria-label="Recipient"><span class="recipient-context-label">Recipient</span>${targetCard(trial, true)}</aside></div>`, 'allocation-screen');
   const onset = nowSeconds();
   const slider = document.querySelector('#allocation-slider');
   const selfAmount = document.querySelector('#self-amount');
@@ -652,7 +683,7 @@ async function fetchingEvaluation(trial) {
 async function animateDecisionRecorded(isGroup) {
   const source = document.querySelector('.decision-recorded-source');
   const token = source?.querySelector('.decision-recorded-token');
-  const destination = document.querySelector(isGroup ? '.community-record' : '.private-visibility');
+  const destination = isGroup ? null : document.querySelector('.private-visibility');
   const continueButton = document.querySelector('#continue');
   const status = document.querySelector('.decision-recording-status');
   const label = isGroup ? 'Public decision recorded' : 'Private decision recorded';
@@ -660,6 +691,8 @@ async function animateDecisionRecorded(isGroup) {
   const duration = reducedMotion ? 250 : 1800;
 
   if (!source || !token || !destination) {
+    if (isGroup) source?.remove();
+    if (status) status.textContent = '';
     if (continueButton) continueButton.disabled = false;
     return;
   }
@@ -844,7 +877,8 @@ async function runTrials() {
       repair = await chooseRepair(trial, feedback);
       balance = taskStatus.personalFund;
     }
-    if (trial.trial_num % SALARY_STATUS_CHECK_INTERVAL === 0 || trial.trial_num === trials.length) {
+    const progressMonitorIndex = progressMonitorIndexFor(trial.trial_num, trials.length);
+    if (trial.trial_num % SALARY_STATUS_CHECK_INTERVAL === 0 || progressMonitorIndex || trial.trial_num === trials.length) {
       const salaryStatus = salaryStatusFor(balance, expectedSalaryForTrials(trials, trial.trial_num));
       taskStatus.salaryStatus = salaryStatus.status;
       taskStatus.expectedSalary = salaryStatus.expectedSalary;
@@ -885,6 +919,7 @@ async function runTrials() {
       salary_status_updated: taskStatus.salaryStatusUpdated,
       accountability_record_update: trial.type === 'group' ? (feedback.approved ? 'approved' : 'disapproved') : 'not_applicable_private_trial',
       recovery_programme_stage: recoveryStage,
+      progress_monitor_follows: progressMonitorIndex || '',
       allocation_response_time: allocation.responseTime,
       prediction_response_time: prediction.responseTime,
       confidence_response_time: confidence.responseTime,
@@ -902,6 +937,7 @@ async function runTrials() {
       guilt_rating: emotion ? emotion.guiltRating : '',
     });
     taskStatus.completedTrials = trial.trial_num;
+    if (progressMonitorIndex) await showProgressMonitor(progressMonitorIndex);
   }
   taskStatus = null;
 }

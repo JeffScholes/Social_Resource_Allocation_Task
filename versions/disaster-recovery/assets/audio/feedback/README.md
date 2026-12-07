@@ -1,18 +1,19 @@
 # Feedback sound-cue library
 
-These original, non-verbal WAV files are synthesized for this task. They do
-not contain speech, music, recordings of people, or third-party source audio.
+These original WAV files use brief synthetic human vocal reactions, with light
+synthetic applause in the positive public-service cues. They do not use
+recordings of real people, music, or third-party source audio.
 
 | File | Use | Duration |
 | --- | --- | ---: |
-| `service-tv-positive.wav` | Positive TV-news feedback | 0.82 s |
-| `service-tv-negative.wav` | Negative TV-news feedback | 0.82 s |
-| `service-newspaper-positive.wav` | Positive newspaper feedback | 0.94 s |
-| `service-newspaper-negative.wav` | Negative newspaper feedback | 0.94 s |
-| `service-social-positive.wav` | Positive social-media feedback | 0.64 s |
-| `service-social-negative.wav` | Negative social-media feedback | 0.64 s |
-| `individual-positive.wav` | Positive private-resident feedback | 0.52 s |
-| `individual-negative.wav` | Negative private-resident feedback | 0.52 s |
+| `service-tv-positive.wav` | Crowd cheer with applause for positive TV-news feedback | 1.65 s |
+| `service-tv-negative.wav` | Crowd disappointment for negative TV-news feedback | 1.65 s |
+| `service-newspaper-positive.wav` | Crowd cheer with applause for positive newspaper feedback | 1.45 s |
+| `service-newspaper-negative.wav` | Crowd disappointment for negative newspaper feedback | 1.45 s |
+| `service-social-positive.wav` | Short crowd cheer with applause for positive social-media feedback | 1.12 s |
+| `service-social-negative.wav` | Short crowd disappointment for negative social-media feedback | 1.12 s |
+| `individual-positive.wav` | Single-person cheerful response for positive private-resident feedback | 0.78 s |
+| `individual-negative.wav` | Single-person disappointed response for negative private-resident feedback | 0.78 s |
 
-The paired cues have matched duration and output level within each presentation
-type. Each feedback screen attempts to play its cue when it appears.
+The positive/negative pairs have matched duration and output level within each
+presentation type. Each feedback screen attempts to play its cue when it appears.
