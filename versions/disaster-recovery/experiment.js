@@ -19,7 +19,7 @@ const GROUP_ALLOCATION_BUDGET = 1000;
 const GROUP_ALLOCATION_STEP = 100;
 const INDIVIDUAL_ALLOCATION_BUDGET = 100;
 const INDIVIDUAL_ALLOCATION_STEP = 10;
-const FEEDBACK_CUE_MAX_DURATION_SECONDS = 2.5;
+const FEEDBACK_CUE_MAX_DURATION_SECONDS = 3.5;
 const FEEDBACK_AUDIO = Object.freeze({
   service: Object.freeze({
     positive: 'assets/audio/feedback/crowd-positive.wav',

@@ -6,8 +6,8 @@ private resident feedback uses a voice matched to the resident.
 
 | File | Use | Duration |
 | --- | --- | ---: |
-| `crowd-positive.wav` | Positive crowd response for any public service | 29.01 s source; first 2.5 s played |
-| `crowd-negative.wav` | Negative crowd response for any public service | 51.18 s source; first 2.5 s played |
+| `crowd-positive.wav` | Positive crowd response for any public service | 29.01 s source; first 3.5 s played |
+| `crowd-negative.wav` | Negative crowd response for any public service | 51.18 s source; first 3.5 s played |
 | `morgan-positive.wav` | Morgan Patel's positive response | 1.16 s |
 | `morgan-negative.wav` | Morgan Patel's negative response | 1.58 s |
 | `rowan-positive.wav` | Rowan Clarke's positive response | 0.64 s |
