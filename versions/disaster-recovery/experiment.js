@@ -884,7 +884,7 @@ async function emotionProbe(format) {
 
 function repairOutcomeHtml(trial, feedback) {
   if (trial.type === 'group') {
-    return `<section class="repair-outcome service"><span class="repair-outcome-label">Public response</span><strong>Critical local response</strong><p>${escapeHtml(feedback.public_reaction.headline)}</p></section>`;
+    return `<section class="repair-outcome service"><strong>Critical local response</strong><p>${escapeHtml(feedback.public_reaction.headline)}</p></section>`;
   }
   const detail = trial.request.feedback.negative.detail;
   return `<section class="repair-outcome individual"><span class="repair-outcome-label">Resident feedback</span><strong>Not fair</strong><p>${escapeHtml(detail)}</p></section>`;

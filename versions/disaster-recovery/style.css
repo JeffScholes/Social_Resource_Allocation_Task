@@ -323,7 +323,7 @@ label { display: block; text-align: left; font-weight: 700; }
 .evaluation-basis { width: min(650px, 100%); margin: -8px auto 22px; color: #425466; }
 .prediction-layout { display: grid; grid-template-columns: minmax(430px, 1.25fr) minmax(260px, .75fr); gap: 32px; align-items: center; text-align: left; }
 .prediction-copy { text-align: center; }
-.prediction-copy h2 { margin-bottom: 14px; font-size: clamp(1.5rem, 2.5vw, 2rem); white-space: nowrap; }
+.prediction-copy h2 { margin-bottom: 14px; font-size: clamp(1.5rem, 2.5vw, 2rem); overflow-wrap: anywhere; text-wrap: balance; }
 .prediction-layout .evaluation-basis { width: auto; margin: 0; text-align: center; }
 .prediction-decision { justify-items: end; }
 .prediction-decision.recipient-panel { display: flex; }
