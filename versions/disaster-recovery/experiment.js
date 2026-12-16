@@ -11,7 +11,9 @@ const { Scheduler } = util;
 
 const EXPERIMENT_NAME = 'Storm_Recovery_Resource_Allocation_Task';
 const VERSION = '0.1.0';
-const N_TRIALS = 20;
+const PILOT = true;
+const N_TRIALS = PILOT ? 50 : 20;
+const PILOT_PROBES_PER_HALF = 16;
 const STARTING_BALANCE = 1000;
 const SERVICE_REPAIR_AMOUNT = 300;
 const INDIVIDUAL_REPAIR_AMOUNT = 30;
@@ -41,7 +43,6 @@ const PROGRESS_MONITOR_COUNT = 5;
 // final trial count and decision model are set using BOED.
 const SALARY_STATUS_CHECK_INTERVAL = 3;
 const SALARY_STATUS_MARGIN = 150;
-const PILOT = true;
 const INPUT_GUARD_MS = 250;
 
 const GROUPS = [
@@ -570,7 +571,34 @@ function assignIndividualRequests(trials) {
   });
 }
 
-function buildTrials() {
+function balancePilotProbeTargets(design, probeTrials) {
+  const firstHalfLength = Math.ceil(design.length / 2);
+  const firstHalfSlots = [];
+  const secondHalfSlots = [];
+  design.forEach((_, index) => {
+    if (!probeTrials.has(index + 1)) return;
+    (index < firstHalfLength ? firstHalfSlots : secondHalfSlots).push(index);
+  });
+
+  const targetsByType = {
+    group: design.filter((target) => target.type === 'group'),
+    individual: design.filter((target) => target.type === 'individual'),
+  };
+  const typeOrder = shuffle(['group', 'individual']);
+  const targetsBySlot = new Map();
+  let probeIndex = 0;
+  for (const slots of [firstHalfSlots, secondHalfSlots]) {
+    // Alternate the quotas across halves so that two odd halves favour opposite types.
+    const types = shuffle(slots.map((_, index) => typeOrder[(probeIndex + index) % 2]));
+    probeIndex += slots.length;
+    slots.forEach((slot, index) => targetsBySlot.set(slot, targetsByType[types[index]].pop()));
+  }
+
+  const remainingTargets = shuffle([...targetsByType.group, ...targetsByType.individual]);
+  return design.map((_, index) => targetsBySlot.get(index) ?? remainingTargets.pop());
+}
+
+function buildTrials(probeTrials) {
   const targets = buildTargets();
   const design = [];
   const repetitions = Math.floor(N_TRIALS / targets.length);
@@ -579,7 +607,9 @@ function buildTrials() {
     for (let index = 0; index < repetitions; index += 1) design.push({ ...target });
   });
   shuffle(targets).slice(0, remainder).forEach((target) => design.push({ ...target }));
-  const trials = shuffle(design).map((target, index) => ({
+  const shuffledDesign = shuffle(design);
+  const orderedDesign = PILOT ? balancePilotProbeTargets(shuffledDesign, probeTrials) : shuffledDesign;
+  const trials = orderedDesign.map((target, index) => ({
     ...target,
     trial_num: index + 1,
   }));
@@ -680,15 +710,12 @@ async function chooseAllocation(trial) {
 
 async function choosePrediction(trial) {
   const isGroup = trial.type === 'group';
-  const heading = isGroup ? 'Predict the public response' : 'Predict their evaluation';
-  const evaluationBasis = isGroup
-    ? 'How will the public respond to this?'
-    : 'Was the individual treated fairly?';
-  const approveLabel = isGroup ? 'POSITIVE RESPONSE' : 'FAIRLY TREATED';
-  const disapproveLabel = isGroup ? 'CRITICAL RESPONSE' : 'NOT FAIRLY TREATED';
+  const heading = isGroup ? 'Predict the public response' : 'Did this resident feel fairly treated?';
+  const approveLabel = isGroup ? 'POSITIVE' : 'YES';
+  const disapproveLabel = isGroup ? 'CRITICAL' : 'NO';
   const approveValue = isGroup ? 'positive_public_response' : 'approve';
   const disapproveValue = isGroup ? 'critical_public_response' : 'disapprove';
-  renderTask(`<div class="prediction-layout"><section class="prediction-copy decision-card"><p class="decision-eyebrow">Your prediction</p><h2>${heading}</h2><p class="evaluation-basis">${evaluationBasis}</p><div class="decision-row"><button class="primary prediction" data-value="${approveValue}">${approveLabel}</button><button class="primary prediction" data-value="${disapproveValue}">${disapproveLabel}</button></div></section><aside class="prediction-decision recipient-panel" aria-label="Recipient"><span class="recipient-context-label">Recipient</span><div class="prediction-target">${targetCard(trial)}</div></aside></div>`);
+  renderTask(`<div class="prediction-layout"><section class="prediction-copy decision-card"><p class="decision-eyebrow">Your prediction</p><h2>${heading}</h2><div class="decision-row"><button class="primary prediction" data-value="${approveValue}">${approveLabel}</button><button class="primary prediction" data-value="${disapproveValue}">${disapproveLabel}</button></div></section><aside class="prediction-decision recipient-panel" aria-label="Recipient"><span class="recipient-context-label">Recipient</span><div class="prediction-target">${targetCard(trial)}</div></aside></div>`);
   const onset = nowSeconds();
   const prediction = await waitForSelection('.prediction');
   return { prediction, responseTime: nowSeconds() - onset };
@@ -794,6 +821,28 @@ async function showFeedback(trial, feedback) {
 }
 
 function emotionProbeSchedule(nTrials) {
+  if (PILOT) {
+    const firstHalfLength = Math.ceil(nTrials / 2);
+    const secondHalfLength = nTrials - firstHalfLength;
+    const count = Math.min(PILOT_PROBES_PER_HALF, secondHalfLength - (secondHalfLength % 2));
+    const probeTrials = new Set();
+    if (count === 0) return probeTrials;
+
+    let trialNumber = 0;
+    for (const halfLength of [firstHalfLength, secondHalfLength]) {
+      const baseGap = Math.floor(halfLength / count);
+      const longerGapCount = halfLength % count;
+      const gaps = shuffle(Array.from({ length: count }, (_, index) => (
+        index < longerGapCount ? baseGap + 1 : baseGap
+      )));
+      for (const gap of gaps) {
+        trialNumber += gap;
+        probeTrials.add(trialNumber);
+      }
+    }
+    return probeTrials;
+  }
+
   const counts = [];
   for (let count = 5; count <= Math.floor(nTrials / 2); count += 5) counts.push(count);
   if (counts.length === 0) return new Set();
@@ -803,26 +852,34 @@ function emotionProbeSchedule(nTrials) {
   return new Set(gaps.map((gap) => { trialNumber += gap; return trialNumber; }));
 }
 
-async function emotionProbe() {
-  renderTask(`<h2>Right now, to what extent do you feel each of the following emotions?</h2>
-    <div class="question emotion-slider"><label for="shame-rating">Shame</label><input id="shame-rating" type="range" min="0" max="100" value="50" aria-describedby="shame-anchors"><div id="shame-anchors" class="slider-labels muted"><span>Not at all</span><span>Extremely</span></div></div>
-    <div class="question emotion-slider"><label for="guilt-rating">Guilt</label><input id="guilt-rating" type="range" min="0" max="100" value="50" aria-describedby="guilt-anchors"><div id="guilt-anchors" class="slider-labels muted"><span>Not at all</span><span>Extremely</span></div></div>
+async function emotionProbe(format) {
+  const isBadnessProbe = format === 'badness';
+  const prompt = isBadnessProbe
+    ? 'How bad do you feel right now because of this decision?'
+    : 'Right now, to what extent do you feel each of the following emotions?';
+  const sliders = isBadnessProbe
+    ? `<div class="question emotion-slider"><input id="badness-rating" type="range" min="0" max="100" step="1" value="50" aria-labelledby="emotion-probe-prompt" aria-describedby="badness-anchors"><div id="badness-anchors" class="slider-labels muted"><span>Not at all bad</span><span>Extremely bad</span></div></div>`
+    : `<div class="question emotion-slider"><label for="shame-rating">Shame</label><input id="shame-rating" type="range" min="0" max="100" value="50" aria-describedby="shame-anchors"><div id="shame-anchors" class="slider-labels muted"><span>Not at all</span><span>Extremely</span></div></div>
+       <div class="question emotion-slider"><label for="guilt-rating">Guilt</label><input id="guilt-rating" type="range" min="0" max="100" value="50" aria-describedby="guilt-anchors"><div id="guilt-anchors" class="slider-labels muted"><span>Not at all</span><span>Extremely</span></div></div>`;
+  renderTask(`<h2 id="emotion-probe-prompt">${prompt}</h2>
+    ${sliders}
     <div class="actions"><button id="continue" class="primary" disabled>Continue</button></div>`, 'emotion-probe', false);
   const onset = nowSeconds();
-  const touched = { shame: false, guilt: false };
-  ['shame', 'guilt'].forEach((emotion) => {
-    const slider = document.querySelector(`#${emotion}-rating`);
+  const inputs = [...document.querySelectorAll('.emotion-slider input')];
+  const continueButton = document.querySelector('#continue');
+  const touched = new Set();
+  inputs.forEach((slider) => {
     slider.addEventListener('input', () => {
-      touched[emotion] = true;
-      document.querySelector('#continue').disabled = !touched.shame || !touched.guilt;
-    });
+      touched.add(slider);
+      continueButton.disabled = touched.size !== inputs.length;
+    }, { once: true });
   });
   await waitForButton('#continue');
-  return {
-    shameRating: Number(document.querySelector('#shame-rating').value),
-    guiltRating: Number(document.querySelector('#guilt-rating').value),
-    responseTime: nowSeconds() - onset,
-  };
+  const responseTime = nowSeconds() - onset;
+  const [firstRating, secondRating] = inputs.map((slider) => slider.valueAsNumber);
+  return isBadnessProbe
+    ? { badnessRating: firstRating, responseTime }
+    : { shameRating: firstRating, guiltRating: secondRating, responseTime };
 }
 
 function repairOutcomeHtml(trial, feedback) {
@@ -834,23 +891,34 @@ function repairOutcomeHtml(trial, feedback) {
 }
 
 function repairConfirmationHtml(trial, repairChoice, repairAmount) {
-  const directRepair = repairChoice === 'target';
-  const destination = directRepair ? trial.name : 'wider recovery support';
-  const confirmation = directRepair
-    ? `£${repairAmount} additional support recorded for ${trial.name}.`
-    : `£${repairAmount} contribution recorded for wider recovery support.`;
-  return `<section class="repair-confirmation decision-card"><p class="decision-eyebrow">Repair recorded</p><h2>Additional support scheduled</h2><div class="repair-transfer" aria-label="£${repairAmount} moved from your personal payment to ${escapeHtml(destination)}"><span>£${repairAmount}<small>from personal payment</small></span><b aria-hidden="true">→</b><span>Additional support<small>${escapeHtml(destination)}</small></span></div><p class="repair-confirmation-copy">${escapeHtml(confirmation)}</p><div class="actions"><button id="continue" class="primary">Continue</button></div></section>`;
+  const destination = escapeHtml(repairChoice === 'target' ? trial.name : 'wider recovery support');
+  return `<section class="repair-confirmation decision-card">
+    <p class="decision-eyebrow">Donation recorded</p>
+    <div class="repair-transfer" aria-label="£${repairAmount} moved from your personal payment to ${destination}">
+      <span>£${repairAmount}<small>from personal payment</small></span>
+      <b aria-hidden="true">→</b>
+      <span>Donation<small>${destination}</small></span>
+    </div>
+    <div class="actions"><button id="continue" class="primary">Continue</button></div>
+  </section>`;
 }
 
 async function chooseRepair(trial, feedback) {
   const repairAmount = trial.type === 'individual' ? INDIVIDUAL_REPAIR_AMOUNT : SERVICE_REPAIR_AMOUNT;
   const targetRepairLabel = trial.type === 'individual'
-    ? `Add £${repairAmount} to ${escapeHtml(trial.name)}’s recovery support`
-    : `Add £${repairAmount} to the ${escapeHtml(trial.name)}`;
-  const repairTheme = trial.type === 'group' ? 'service' : 'individual';
-  renderTask(`<section class="repair-panel decision-card"><h2>Respond to this outcome</h2>${repairOutcomeHtml(trial, feedback)}<p class="repair-cost">Repair cost: <strong>£${repairAmount}</strong> from your personal payment</p><div class="repair-choices"><button class="repair-choice repair direct ${repairTheme}" data-value="target"><span>Direct repair</span><strong>${targetRepairLabel}</strong></button><button class="repair-choice repair community" data-value="community"><span>Wider recovery</span><strong>Contribute £${repairAmount} to wider recovery support</strong></button><button class="repair-choice repair none" data-value="none"><span>Keep decision</span><strong>Keep original allocation</strong></button></div></section>`);
+    ? `Donate £${repairAmount} to ${escapeHtml(trial.name)}`
+    : `Donate £${repairAmount} to the ${escapeHtml(trial.name)}`;
+  renderTask(`<section class="repair-panel decision-card">
+    <h2>Respond to this outcome</h2>
+    ${repairOutcomeHtml(trial, feedback)}
+    <div class="repair-choices">
+      <button class="repair-choice" data-value="target"><strong>${targetRepairLabel}</strong></button>
+      <button class="repair-choice" data-value="community"><strong>Donate £${repairAmount} to wider recovery support</strong></button>
+      <button class="repair-choice" data-value="none"><strong>No donation</strong></button>
+    </div>
+  </section>`);
   const onset = nowSeconds();
-  const repairChoice = await waitForSelection('.repair');
+  const repairChoice = await waitForSelection('.repair-choice');
   const responseTime = nowSeconds() - onset;
   if (repairChoice === 'none') return { repairChoice, repairAmount, responseTime };
   taskStatus.personalFund -= repairAmount;
@@ -860,9 +928,11 @@ async function chooseRepair(trial, feedback) {
 }
 
 async function runTrials() {
-  const trials = buildTrials();
+  const probeTrials = emotionProbeSchedule(N_TRIALS);
+  const trials = buildTrials(probeTrials);
   const hidden = initialiseHiddenTargets();
-  const probeTrials = emotionProbeSchedule(trials.length);
+  const probeBlockOrder = PILOT ? shuffle(['shame_guilt', 'badness']) : ['shame_guilt', 'shame_guilt'];
+  const firstBlockLength = Math.ceil(trials.length / 2);
   let balance = STARTING_BALANCE;
   taskStatus = {
     personalFund: balance,
@@ -898,7 +968,8 @@ async function runTrials() {
     await showFeedback(trial, feedback);
     taskStatus.accountabilityUpdate = '';
     let emotion = null;
-    if (probeTrials.has(trial.trial_num)) emotion = await emotionProbe();
+    const probeFormat = probeBlockOrder[trial.trial_num <= firstBlockLength ? 0 : 1];
+    if (probeTrials.has(trial.trial_num)) emotion = await emotionProbe(probeFormat);
     let repair = { repairChoice: '', repairAmount: '', responseTime: '' };
     if (!feedback.approved) {
       repair = await chooseRepair(trial, feedback);
@@ -960,8 +1031,10 @@ async function runTrials() {
       repair_choice: repair.repairChoice,
       repair_amount: repair.repairAmount,
       emotion_probe_presented: emotion ? 1 : 0,
-      shame_rating: emotion ? emotion.shameRating : '',
-      guilt_rating: emotion ? emotion.guiltRating : '',
+      emotion_probe_format: emotion ? probeFormat : '',
+      shame_rating: emotion?.shameRating ?? '',
+      guilt_rating: emotion?.guiltRating ?? '',
+      badness_rating: emotion?.badnessRating ?? '',
     });
     taskStatus.completedTrials = trial.trial_num;
     if (progressMonitorIndex) await showProgressMonitor(progressMonitorIndex);
