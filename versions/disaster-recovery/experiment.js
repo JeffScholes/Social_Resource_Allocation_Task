@@ -21,7 +21,7 @@ const GROUP_ALLOCATION_BUDGET = 1000;
 const GROUP_ALLOCATION_STEP = 100;
 const INDIVIDUAL_ALLOCATION_BUDGET = 100;
 const INDIVIDUAL_ALLOCATION_STEP = 10;
-const FEEDBACK_CUE_MAX_DURATION_SECONDS = 3.5;
+const FEEDBACK_EXIT_FADE_MS = 250;
 const FEEDBACK_AUDIO = Object.freeze({
   service: Object.freeze({
     positive: 'assets/audio/feedback/crowd-positive.wav',
@@ -189,15 +189,21 @@ const INTRO_DIAGRAMS = {
     <div class="diagram-arrow">↓</div>
     <div class="diagram-caption">Decide how each instalment is allocated</div>
   </div>`,
-  salary: `<div class="instruction-diagram salary-diagram" role="img" aria-label="Individual rounds divide £100 between your personal payment and an affected resident's recovery support. Service rounds divide £1,000 between your personal payment and a recovery service.">
-    <div class="salary-row"><span class="diagram-row-label">RESIDENT ROUND</span><div class="salary-split"><div class="diagram-card diagram-budget">£100</div><span class="diagram-arrow horizontal">→</span><div class="diagram-card diagram-salary">PERSONAL PAYMENT</div><span class="diagram-plus">+</span><div class="diagram-card diagram-individual">RESIDENT SUPPORT</div></div></div>
-    <div class="salary-row"><span class="diagram-row-label">SERVICE ROUND</span><div class="salary-split"><div class="diagram-card diagram-budget">£1,000</div><span class="diagram-arrow horizontal">→</span><div class="diagram-card diagram-salary">PERSONAL PAYMENT</div><span class="diagram-plus">+</span><div class="diagram-card diagram-group">RECOVERY SERVICE</div></div></div>
+  salary: `<div class="instruction-diagram salary-diagram" role="img" aria-label="Resident rounds divide £100 between your in-task salary and a resident. Service rounds divide £1,000 between your in-task salary and a recovery service.">
+    <div class="salary-row"><span class="diagram-row-label">RESIDENT ROUND</span><div class="salary-split"><div class="diagram-card diagram-budget">£100</div><span class="diagram-arrow horizontal">→</span><div class="diagram-card diagram-salary">IN-TASK SALARY</div><span class="diagram-plus">+</span><div class="diagram-card diagram-individual">RESIDENT SUPPORT</div></div></div>
+    <div class="salary-row"><span class="diagram-row-label">SERVICE ROUND</span><div class="salary-split"><div class="diagram-card diagram-budget">£1,000</div><span class="diagram-arrow horizontal">→</span><div class="diagram-card diagram-salary">IN-TASK SALARY</div><span class="diagram-plus">+</span><div class="diagram-card diagram-group">RECOVERY SERVICE</div></div></div>
   </div>`,
-  evaluations: `<div class="instruction-diagram evaluations-diagram" role="img" aria-label="Public response asks whether the public agree. Resident response asks whether the resident was treated fairly.">
-    <div class="evaluation-path"><div class="diagram-card diagram-group">RECOVERY SERVICES</div><div class="diagram-arrow">↓</div><div class="diagram-card diagram-evaluation">Do the public agree?</div></div>
-    <div class="evaluation-path"><div class="diagram-card diagram-individual">AFFECTED RESIDENTS</div><div class="diagram-arrow">↓</div><div class="diagram-card diagram-evaluation">Was the resident treated fairly?</div></div>
+  evaluations: `<div class="instruction-diagram evaluations-diagram">
+    <article class="feedback-preview feedback-preview-public">
+      <h3>Public reaction</h3>
+      <p>Community welcomes shelter support</p>
+    </article>
+    <article class="feedback-preview feedback-preview-resident">
+      <h3>Resident response</h3>
+      <p><strong>FAIR</strong><br>They felt fairly treated.</p>
+    </article>
   </div>`,
-  trialFlow: `<div class="instruction-diagram flow-diagram" role="img" aria-label="The trial sequence is choose a split, predict the response, rate confidence, see feedback, and respond after negative feedback.">
+  trialFlow: `<div class="instruction-diagram flow-diagram" role="img" aria-label="Allocate, predict the response, rate your confidence, and see feedback. In some rounds you will rate how you feel. After negative feedback, choose whether to donate.">
     <div class="flow-steps">
       <div class="flow-step"><span class="flow-label">Allocate</span><svg class="flow-icon" viewBox="0 0 100 58" aria-hidden="true"><circle class="flow-icon-neutral-fill" cx="50" cy="12" r="10"/><text x="50" y="17" text-anchor="middle">£</text><path class="flow-icon-line" d="M50 23v10M50 33H24M50 33h26M24 33v4M76 33v4"/><rect class="flow-icon-neutral-fill" x="8" y="38" width="32" height="13" rx="3"/><rect class="flow-icon-teal-fill" x="60" y="38" width="32" height="13" rx="3"/></svg></div>
       <b>→</b>
@@ -207,20 +213,33 @@ const INTRO_DIAGRAMS = {
       <b>→</b>
       <div class="flow-step"><span class="flow-label">Feedback</span><svg class="flow-icon" viewBox="0 0 100 58" aria-hidden="true"><rect class="flow-icon-paper" x="10" y="8" width="53" height="40" rx="3"/><path class="flow-icon-line" d="M19 18h34M19 25h28M19 32h22M19 39h27"/><path class="flow-icon-bubble flow-icon-amber-fill" d="M72 25h15a5 5 0 0 1 5 5v8a5 5 0 0 1-5 5h-7l-5 5v-5h-3a5 5 0 0 1-5-5v-8a5 5 0 0 1 5-5Z"/></svg></div>
       <div class="flow-conditional-arrow" aria-hidden="true"><span>for negative feedback</span><i></i></div>
-      <div class="flow-step"><span class="flow-label">Respond</span><svg class="flow-icon" viewBox="0 0 100 58" aria-hidden="true"><circle class="flow-icon-neutral-fill" cx="24" cy="29" r="11"/><text x="24" y="34" text-anchor="middle">£</text><path class="flow-icon-dashed-line" d="M38 29h28"/><path class="flow-icon-teal-line" d="m61 23 7 6-7 6"/><rect class="flow-icon-teal-fill" x="72" y="19" width="20" height="20" rx="4"/></svg></div>
+      <div class="flow-step flow-step-donate"><span class="flow-label">Choose whether to donate</span><svg class="flow-icon" viewBox="0 0 100 58" aria-hidden="true"><circle class="flow-icon-neutral-fill" cx="24" cy="29" r="11"/><text x="24" y="34" text-anchor="middle">£</text><path class="flow-icon-dashed-line" d="M38 29h28"/><path class="flow-icon-teal-line" d="m61 23 7 6-7 6"/><rect class="flow-icon-teal-fill" x="72" y="19" width="20" height="20" rx="4"/></svg></div>
     </div><p class="diagram-note">Occasionally you will rate how you feel.</p>
   </div>`,
   visibility: `<div class="instruction-diagram visibility-diagram" role="img" aria-label="Service decisions update an accountability record visible to all. Resident decisions are private.">
-    <div class="visibility-path"><div class="diagram-card diagram-group">SERVICE DECISION</div><div class="diagram-arrow">↓</div><div class="diagram-card diagram-record">ACCOUNTABILITY RECORD<div class="mini-record"><span></span></div><span>Visible to all</span></div></div>
+    <div class="visibility-path"><div class="diagram-card diagram-group">SERVICE DECISION</div><div class="diagram-arrow">↓</div><div class="diagram-card diagram-record">PUBLIC ACCOUNTABILITY RECORD<div class="mini-record"><span></span></div><span>Visible to all</span></div></div>
     <div class="visibility-path"><div class="diagram-card diagram-individual">RESIDENT DECISION</div><div class="diagram-arrow">↓</div><div class="diagram-card diagram-private">PRIVATE<span>Only you and the resident</span></div></div>
   </div>`,
-  bonus: `<div class="instruction-diagram bonus-diagram" role="img" aria-label="Your personal payment and accountability record contribute to a potential final payment.">
-    <div class="bonus-inputs"><div class="diagram-card diagram-salary">PERSONAL PAYMENT</div><div class="diagram-plus">+</div><div class="diagram-card diagram-record">ACCOUNTABILITY RECORD</div></div><div class="diagram-arrow">↓</div><div class="diagram-card diagram-payment">POTENTIAL FINAL PAYMENT</div>
+  bonus: `<div class="instruction-diagram bonus-diagram">
+    <div class="bonus-equation" role="img" aria-label="A percentage of your in-task salary plus a performance bonus equals your total participation payment.">
+      <div class="diagram-card diagram-salary">A percentage of your in-task salary</div>
+      <span class="diagram-plus">+</span>
+      <div class="diagram-card diagram-record">Performance bonus</div>
+      <span class="diagram-plus">=</span>
+      <div class="diagram-card diagram-payment">Total participation payment</div>
+    </div>
+    <div class="bonus-accountability">
+      <p>Public accountability record</p>
+      <div class="mini-record" aria-hidden="true"></div>
+      <div class="bonus-scale-labels">
+        <span>Poor record<br><strong>Smaller bonus</strong></span>
+        <span>Strong record<br><strong>Larger bonus</strong></span>
+      </div>
+    </div>
   </div>`,
-  progress: `<div class="instruction-diagram dashboard-diagram" role="img" aria-label="Task header showing your personal payment and payment status together, accountability record, and a visual recovery programme progress map.">
-    <div class="dashboard-preview"><div class="dashboard-status-stack"><div class="dashboard-card dashboard-payment"><span>Personal payment</span><strong>£3,400</strong><small>Payment status</small><b>On track</b></div><div class="dashboard-card dashboard-record"><span>Accountability record</span><div class="mini-record"><span></span></div></div></div><div class="dashboard-card dashboard-programme"><span class="dashboard-programme-title">Town rebuild progress</span><img src="assets/images/recovery-stage-1.png" alt=""><div class="mini-rebuild-progress"><span></span></div></div></div><p class="diagram-note dashboard-note">This screen will be shown periodically throughout the task.</p>
+  progress: `<div class="instruction-diagram dashboard-diagram">
+    <div class="dashboard-preview"><div class="dashboard-status-stack"><div class="dashboard-card dashboard-payment"><span>In-task salary</span><strong>£3,400</strong><b>Your salary is on track</b></div><div class="dashboard-card dashboard-record"><span>Accountability record</span><div class="mini-record" aria-label="Sample accountability meter above the midpoint" role="img"><span></span></div></div></div><div class="dashboard-card dashboard-programme"><span class="dashboard-programme-title">Town rebuild progress</span><img src="assets/images/recovery-stage-1.png" alt="Map of the town at an early stage of recovery"><div class="mini-rebuild-progress" aria-hidden="true"><span></span></div></div></div><p class="diagram-note dashboard-note">This screen will be shown periodically throughout the task.</p>
   </div>`,
-  ready: `<div class="instruction-diagram ready-diagram" role="img" aria-label="You are ready to allocate funds, predict a response, see feedback, and respond if needed."><div class="flow-step">Allocate</div><b>→</b><div class="flow-step">Predict</div><b>→</b><div class="flow-step">See feedback</div><b>→</b><div class="flow-step">Respond if needed</div></div>`,
 };
 
 const app = document.querySelector('#app');
@@ -229,7 +248,6 @@ let expInfo = {};
 let participantId = '';
 let narration = null;
 let feedbackCue = null;
-let feedbackCueStopTimer = null;
 let inputAllowedAfter = 0;
 let psychoJSStarted = false;
 let taskStatus = null;
@@ -400,15 +418,35 @@ function stopNarration() {
 }
 
 function stopFeedbackCue() {
-  if (feedbackCueStopTimer !== null) {
-    window.clearTimeout(feedbackCueStopTimer);
-    feedbackCueStopTimer = null;
-  }
   if (feedbackCue) {
     feedbackCue.pause();
     feedbackCue.currentTime = 0;
     feedbackCue = null;
   }
+}
+
+async function fadeOutFeedbackCue() {
+  const cue = feedbackCue;
+  if (!cue || cue.paused || cue.ended) return;
+
+  const startVolume = cue.volume;
+  const startedAt = performance.now();
+  await new Promise((resolve) => {
+    const timer = window.setInterval(() => {
+      const progress = Math.min(1, (performance.now() - startedAt) / FEEDBACK_EXIT_FADE_MS);
+      if (feedbackCue !== cue || cue.paused || cue.ended) {
+        window.clearInterval(timer);
+        resolve();
+        return;
+      }
+      cue.volume = startVolume * (1 - progress);
+      if (progress === 1) {
+        window.clearInterval(timer);
+        stopFeedbackCue();
+        resolve();
+      }
+    }, 16);
+  });
 }
 
 function playFeedbackCue(path) {
@@ -421,10 +459,6 @@ function playFeedbackCue(path) {
   cue.volume = 0.5;
   cue.addEventListener('ended', () => {
     if (feedbackCue === cue) stopFeedbackCue();
-  }, { once: true });
-  cue.addEventListener('play', () => {
-    if (feedbackCue !== cue) return;
-    feedbackCueStopTimer = window.setTimeout(stopFeedbackCue, FEEDBACK_CUE_MAX_DURATION_SECONDS * 1000);
   }, { once: true });
   cue.play().catch(() => {});
 }
@@ -517,7 +551,7 @@ async function startPsychoJS() {
 function instructionHtml(title, body, diagram = '', audioPath = null) {
   const instructionContent = diagram
     ? `<div class="instruction-layout${body ? '' : ' diagram-only'}">${body ? `<p class="instruction-body">${body}</p>` : ''}${diagram}</div>`
-    : `<p class="instruction-body">${body}</p>`;
+    : (body ? `<p class="instruction-body">${body}</p>` : '');
   return `<h2>${title}</h2>${instructionContent}${narrationControls(audioPath)}
     <div class="actions"><button id="continue" class="primary">Continue</button></div>`;
 }
@@ -818,6 +852,7 @@ async function showFeedback(trial, feedback) {
   playFeedbackCue(audioPath);
   await animateDecisionRecorded(isGroup);
   await waitForButton('#continue');
+  await fadeOutFeedbackCue();
 }
 
 function emotionProbeSchedule(nTrials) {
@@ -1095,11 +1130,11 @@ async function runExperiment() {
   await showInstruction('How feedback works', '', INTRO_DIAGRAMS.evaluations, 'assets/audio/05.wav');
   await showInstruction('How each round works', '', INTRO_DIAGRAMS.trialFlow, 'assets/audio/06.wav');
   await showInstruction('Public and private decisions', '', INTRO_DIAGRAMS.visibility, 'assets/audio/07.wav');
-  await showInstruction('Your potential final payment', '', INTRO_DIAGRAMS.bonus, 'assets/audio/08.wav');
+  await showInstruction('How your participation payment is calculated', '', INTRO_DIAGRAMS.bonus, 'assets/audio/08.wav');
   await showInstruction('Monitoring your progress', '', INTRO_DIAGRAMS.progress, 'assets/audio/09.wav');
   await showInstruction('Example — before you begin', 'You will now see an example of the decision and feedback sequence.', '', 'assets/audio/10.wav');
   await showDemo();
-  await showInstruction('Ready to begin', '', INTRO_DIAGRAMS.ready, 'assets/audio/12.wav');
+  await showInstruction('Ready to begin', '', '', 'assets/audio/12.wav');
   await runTrials();
   if (PILOT) await pilotChecks();
   await ethicalDebrief();
