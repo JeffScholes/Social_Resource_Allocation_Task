@@ -76,6 +76,8 @@ canvas { position: fixed; inset: 0; z-index: 0; pointer-events: none; }
   justify-content: center;
 }
 .start-card { width: min(600px, 100%); }
+.panel.intro-panel { --intro-viewport-gutter: 56px; height: min(760px, calc(100svh - var(--intro-viewport-gutter))); min-height: 0; overflow-y: auto; justify-content: safe center; }
+.intro-panel > * { flex-shrink: 0; }
 .panel.task-panel { width: min(calc(820px + var(--panel-padding-x) + var(--panel-padding-x)), 100%); }
 h1, h2 { margin: 0 0 24px; line-height: 1.2; }
 h1 { font-size: clamp(1.65rem, 3vw, 2.25rem); }
@@ -199,13 +201,17 @@ textarea { min-height: 100px; resize: vertical; }
 label { display: block; text-align: left; font-weight: 700; }
 .actions { display: flex; justify-content: center; gap: 12px; flex-wrap: wrap; margin-top: 25px; }
 .audio-status { min-height: 1.5em; color: #52606d; font-size: 1rem; margin: 10px 0 0; }
-.recipient-profiles { display: grid; gap: 14px; }
+.panel:has(.recipient-profiles) { --panel-padding-y: 24px; }
+.panel:has(.recipient-profiles) > h2 { margin-bottom: 16px; }
+.panel:has(.recipient-profiles) .instruction-layout { margin-bottom: 0; }
+.panel:has(.recipient-profiles) .actions { margin-top: 12px; }
+.recipient-profiles { display: grid; gap: 14px; max-width: 510px; margin: 0 auto; padding: 0; border: 0; background: transparent; }
 .recipient-profiles h3 { margin: 0 0 7px; text-align: left; font-size: 1rem; }
 .profiles { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
 .profile, .target-card { background: #f8fafc; border: 3px solid var(--accent, #94a3b8); border-radius: 9px; padding: 16px; }
 .target-image { width: min(190px, 100%); aspect-ratio: 1; object-fit: cover; border-radius: 5px; }
 .profile { padding: 8px; }
-.profile img { display: block; width: 100%; height: clamp(88px, 16vw, 140px); object-fit: contain; border-radius: 5px; }
+.profile img { display: block; width: min(190px, 100%); height: auto; aspect-ratio: 1; object-fit: contain; margin: 0 auto; border-radius: 5px; }
 .profile h4 { margin: 6px 0 0; font-size: .95rem; line-height: 1.3; }
 .teal { --accent: #007b7b; color: #006d6d; }
 .amber { --accent: #b06400; color: #8a4b00; }
@@ -416,6 +422,7 @@ video { display: block; width: 100%; max-height: min(60vh, 540px); background: #
 }
 @media (max-width: 650px) {
   #app { padding: 12px; }
+  .panel.intro-panel { --intro-viewport-gutter: 24px; }
   .panel, .start-card { --panel-padding-x: 18px; --panel-padding-y: 24px; min-height: auto; padding: var(--panel-padding-y) var(--panel-padding-x); }
   .instruction-layout { grid-template-columns: 1fr; gap: 20px; }
   .instruction-layout .instruction-body { text-align: center; }

@@ -561,8 +561,8 @@ function instructionHtml(title, body, diagram = '', audioPath = null) {
     <div class="actions"><button id="continue" class="primary">Continue</button></div>`;
 }
 
-async function showInstruction(title, body, diagram = '', audioPath = null) {
-  render(instructionHtml(title, body, diagram, audioPath));
+async function showInstruction(title, body, diagram = '', audioPath = null, panelClass = '') {
+  render(instructionHtml(title, body, diagram, audioPath), panelClass);
   startNarration(audioPath);
   await waitForButton('#continue');
   stopNarration();
@@ -580,7 +580,7 @@ function recipientProfileGroup(title, targets, theme) {
 async function showDemo() {
   render(`<h2>Example round</h2>
     <p class="instruction-body">PLACEHOLDER — WILL CONTAIN VIDEO AND AUDIO DEMO ROUND</p>
-    <div class="actions"><button id="continue" class="primary">Continue</button></div>`);
+    <div class="actions"><button id="continue" class="primary">Continue</button></div>`, 'intro-panel');
   await waitForButton('#continue');
 }
 
@@ -1121,19 +1121,20 @@ async function finishExperiment() {
 }
 
 async function runExperiment() {
-  await showInstruction('Your role', '', INTRO_DIAGRAMS.role, ['assets/audio/01.wav', 'assets/audio/02.wav']);
+  const showIntro = (title, body, diagram, audioPath) => showInstruction(title, body, diagram, audioPath, 'intro-panel');
+  await showIntro('Your role', '', INTRO_DIAGRAMS.role, ['assets/audio/01.wav', 'assets/audio/02.wav']);
   const recipientProfiles = `<div class="instruction-diagram recipient-profiles">
     ${recipientProfileGroup('Recovery services', GROUPS, 'teal')}
     ${recipientProfileGroup('Affected residents', INDIVIDUALS, 'amber')}
   </div>`;
-  await showInstruction('Who you’ll support', '', recipientProfiles, ['assets/audio/03.wav', 'assets/audio/04.wav']);
-  await showInstruction('Feedback and privacy', '', INTRO_DIAGRAMS.evaluations, ['assets/audio/05.wav', 'assets/audio/07.wav']);
-  await showInstruction('How each round works', '', INTRO_DIAGRAMS.trialFlow, 'assets/audio/06.wav');
-  await showInstruction('Participation payment', '', INTRO_DIAGRAMS.bonus, 'assets/audio/08.wav');
-  await showInstruction('Monitoring your progress', '', INTRO_DIAGRAMS.progress, 'assets/audio/09.wav');
-  await showInstruction('Example — before you begin', 'You will now see an example of the decision and feedback sequence.', '', 'assets/audio/10.wav');
+  await showIntro('Who you’ll support', '', recipientProfiles, ['assets/audio/03.wav', 'assets/audio/04.wav']);
+  await showIntro('Feedback and privacy', '', INTRO_DIAGRAMS.evaluations, ['assets/audio/05.wav', 'assets/audio/07.wav']);
+  await showIntro('How each round works', '', INTRO_DIAGRAMS.trialFlow, 'assets/audio/06.wav');
+  await showIntro('Participation payment', '', INTRO_DIAGRAMS.bonus, 'assets/audio/08.wav');
+  await showIntro('Monitoring your progress', '', INTRO_DIAGRAMS.progress, 'assets/audio/09.wav');
+  await showIntro('Example — before you begin', 'You will now see an example of the decision and feedback sequence.', '', 'assets/audio/10.wav');
   await showDemo();
-  await showInstruction('Ready to begin', '', '', 'assets/audio/12.wav');
+  await showIntro('Ready to begin', '', '', 'assets/audio/12.wav');
   await runTrials();
   if (PILOT) await pilotChecks();
   await ethicalDebrief();
