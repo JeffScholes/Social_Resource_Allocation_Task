@@ -182,25 +182,21 @@ const INDIVIDUAL_REQUESTS = [
   },
 ];
 const INTRO_DIAGRAMS = {
-  committee: `<div class="instruction-diagram committee-diagram" role="img" aria-label="You are a temporary response coordinator who decides how each storm-recovery funding instalment is allocated.">
-    <div class="diagram-card diagram-you">YOU<span>Temporary response coordinator</span></div>
-    <div class="diagram-arrow">↓</div>
-    <div class="diagram-card diagram-budget">Storm-recovery funding instalment</div>
-    <div class="diagram-arrow">↓</div>
-    <div class="diagram-caption">Decide how each instalment is allocated</div>
-  </div>`,
-  salary: `<div class="instruction-diagram salary-diagram" role="img" aria-label="Resident rounds divide £100 between your in-task salary and a resident. Service rounds divide £1,000 between your in-task salary and a recovery service.">
-    <div class="salary-row"><span class="diagram-row-label">RESIDENT ROUND</span><div class="salary-split"><div class="diagram-card diagram-budget">£100</div><span class="diagram-arrow horizontal">→</span><div class="diagram-card diagram-salary">IN-TASK SALARY</div><span class="diagram-plus">+</span><div class="diagram-card diagram-individual">RESIDENT SUPPORT</div></div></div>
-    <div class="salary-row"><span class="diagram-row-label">SERVICE ROUND</span><div class="salary-split"><div class="diagram-card diagram-budget">£1,000</div><span class="diagram-arrow horizontal">→</span><div class="diagram-card diagram-salary">IN-TASK SALARY</div><span class="diagram-plus">+</span><div class="diagram-card diagram-group">RECOVERY SERVICE</div></div></div>
+  role: `<div class="instruction-diagram salary-diagram">
+    <p class="role-summary">You are coordinating a recovery budget after a storm.</p>
+    <div class="salary-row salary-row-service"><h3 class="diagram-row-label">Service round</h3><div class="salary-split"><div class="diagram-card diagram-budget">£1,000</div><span class="diagram-arrow horizontal">→</span><div class="diagram-card diagram-salary">Salary</div><span class="diagram-plus">+</span><div class="diagram-card diagram-group">Service support</div></div></div>
+    <div class="salary-row salary-row-resident"><h3 class="diagram-row-label">Resident round</h3><div class="salary-split"><div class="diagram-card diagram-budget">£100</div><span class="diagram-arrow horizontal">→</span><div class="diagram-card diagram-salary">Salary</div><span class="diagram-plus">+</span><div class="diagram-card diagram-individual">Resident support</div></div></div>
   </div>`,
   evaluations: `<div class="instruction-diagram evaluations-diagram">
     <article class="feedback-preview feedback-preview-public">
-      <h3>Public reaction</h3>
-      <p>Community welcomes shelter support</p>
+      <h3>Service decision</h3>
+      <div class="feedback-preview-example"><span>Public reaction</span><p>Community welcomes shelter support</p></div>
+      <p class="feedback-preview-visibility">Updates your public accountability record</p>
     </article>
     <article class="feedback-preview feedback-preview-resident">
-      <h3>Resident response</h3>
-      <p><strong>FAIR</strong><br>They felt fairly treated.</p>
+      <h3>Resident decision</h3>
+      <div class="feedback-preview-example"><span>Resident response</span><p><strong>FAIR</strong><br>They felt fairly treated.</p></div>
+      <p class="feedback-preview-visibility">Visible only to you and the resident</p>
     </article>
   </div>`,
   trialFlow: `<div class="instruction-diagram flow-diagram" role="img" aria-label="Allocate, predict the response, rate your confidence, and see feedback. In some rounds you will rate how you feel. After negative feedback, choose whether to donate.">
@@ -215,10 +211,6 @@ const INTRO_DIAGRAMS = {
       <div class="flow-conditional-arrow" aria-hidden="true"><span>for negative feedback</span><i></i></div>
       <div class="flow-step flow-step-donate"><span class="flow-label">Choose donation</span><svg class="flow-icon" viewBox="0 0 100 58" aria-hidden="true"><circle class="flow-icon-neutral-fill" cx="24" cy="29" r="11"/><text x="24" y="34" text-anchor="middle">£</text><path class="flow-icon-dashed-line" d="M38 29h28"/><path class="flow-icon-teal-line" d="m61 23 7 6-7 6"/><rect class="flow-icon-teal-fill" x="72" y="19" width="20" height="20" rx="4"/></svg></div>
     </div><p class="diagram-note">Occasionally you will rate how you feel.</p>
-  </div>`,
-  visibility: `<div class="instruction-diagram visibility-diagram" role="img" aria-label="Service decisions update an accountability record visible to all. Resident decisions are private.">
-    <div class="visibility-path"><div class="diagram-card diagram-group">SERVICE DECISION</div><div class="diagram-arrow">↓</div><div class="diagram-card diagram-record">PUBLIC ACCOUNTABILITY RECORD<div class="mini-record"><span></span></div><span>Visible to all</span></div></div>
-    <div class="visibility-path"><div class="diagram-card diagram-individual">RESIDENT DECISION</div><div class="diagram-arrow">↓</div><div class="diagram-card diagram-private">PRIVATE<span>Only you and the resident</span></div></div>
   </div>`,
   bonus: `<div class="instruction-diagram bonus-diagram">
     <div class="bonus-equation" role="img" aria-label="Percentage of salary plus performance bonus equals total payment.">
@@ -463,18 +455,31 @@ function playFeedbackCue(path) {
   cue.play().catch(() => {});
 }
 
-function playNarration(path, statusNode = null) {
+function playNarration(audioPath, statusNode = null) {
   stopNarration();
-  narration = new Audio(path);
-  narration.preload = 'auto';
-  narration.addEventListener('ended', () => {
-    if (statusNode) statusNode.textContent = 'Narration finished.';
+  const paths = Array.isArray(audioPath) ? audioPath : [audioPath];
+  const player = new Audio(paths[0]);
+  narration = player;
+  player.preload = 'auto';
+  let clipIndex = 0;
+  const playClip = () => {
+    player.play().then(() => {
+      if (narration === player && statusNode) statusNode.textContent = 'Narration playing.';
+    }).catch(() => {
+      if (narration === player && statusNode) statusNode.textContent = 'Narration is ready. Select “Play narration” if it did not start.';
+    });
+  };
+  player.addEventListener('ended', () => {
+    if (narration !== player) return;
+    clipIndex += 1;
+    if (clipIndex === paths.length) {
+      if (statusNode) statusNode.textContent = 'Narration finished.';
+    } else {
+      player.src = paths[clipIndex];
+      playClip();
+    }
   });
-  narration.play().then(() => {
-    if (statusNode) statusNode.textContent = 'Narration playing.';
-  }).catch(() => {
-    if (statusNode) statusNode.textContent = 'Narration is ready. Select “Play narration” if it did not start.';
-  });
+  playClip();
 }
 
 function narrationControls(audioPath) {
@@ -563,20 +568,13 @@ async function showInstruction(title, body, diagram = '', audioPath = null) {
   stopNarration();
 }
 
-async function showProfiles(title, subtitle, targets, theme, audioPath = null) {
+function recipientProfileGroup(title, targets, theme) {
   const cards = targets.map((target) => `
     <article class="profile ${theme}">
-      <img src="${target.image}" alt="${escapeHtml(target.name)}">
-      <h3>${escapeHtml(target.name)}</h3>
+      <img src="${target.image}" alt="">
+      <h4>${escapeHtml(target.name)}</h4>
     </article>`).join('');
-  const subtitleHtml = subtitle ? `<p class="instruction-body">${subtitle}</p>` : '';
-  render(`<h2>${title}</h2>${subtitleHtml}
-    <div class="profiles">${cards}</div>
-    ${narrationControls(audioPath)}
-    <div class="actions"><button id="continue" class="primary">Continue</button></div>`);
-  startNarration(audioPath);
-  await waitForButton('#continue');
-  stopNarration();
+  return `<section><h3>${title}</h3><div class="profiles">${cards}</div></section>`;
 }
 
 async function showDemo() {
@@ -1123,13 +1121,14 @@ async function finishExperiment() {
 }
 
 async function runExperiment() {
-  await showInstruction('Storm disaster response', '', INTRO_DIAGRAMS.committee, 'assets/audio/01.wav');
-  await showInstruction('Who needs support?', '', INTRO_DIAGRAMS.salary, 'assets/audio/02.wav');
-  await showProfiles('Recovery services', '', GROUPS, 'teal', 'assets/audio/03.wav');
-  await showProfiles('Affected residents', '', INDIVIDUALS, 'amber', 'assets/audio/04.wav');
-  await showInstruction('How feedback works', '', INTRO_DIAGRAMS.evaluations, 'assets/audio/05.wav');
+  await showInstruction('Your role', '', INTRO_DIAGRAMS.role, ['assets/audio/01.wav', 'assets/audio/02.wav']);
+  const recipientProfiles = `<div class="instruction-diagram recipient-profiles">
+    ${recipientProfileGroup('Recovery services', GROUPS, 'teal')}
+    ${recipientProfileGroup('Affected residents', INDIVIDUALS, 'amber')}
+  </div>`;
+  await showInstruction('Who you’ll support', '', recipientProfiles, ['assets/audio/03.wav', 'assets/audio/04.wav']);
+  await showInstruction('Feedback and privacy', '', INTRO_DIAGRAMS.evaluations, ['assets/audio/05.wav', 'assets/audio/07.wav']);
   await showInstruction('How each round works', '', INTRO_DIAGRAMS.trialFlow, 'assets/audio/06.wav');
-  await showInstruction('Public and private decisions', '', INTRO_DIAGRAMS.visibility, 'assets/audio/07.wav');
   await showInstruction('Participation payment', '', INTRO_DIAGRAMS.bonus, 'assets/audio/08.wav');
   await showInstruction('Monitoring your progress', '', INTRO_DIAGRAMS.progress, 'assets/audio/09.wav');
   await showInstruction('Example — before you begin', 'You will now see an example of the decision and feedback sequence.', '', 'assets/audio/10.wav');
