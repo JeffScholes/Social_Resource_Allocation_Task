@@ -135,10 +135,10 @@ p, li { font-size: clamp(1.1rem, 1.8vw, 1.22rem); line-height: 1.6; }
 .flow-icon-bubble, .flow-icon-paper { fill: #fff; stroke: #64748b; stroke-linejoin: round; stroke-width: 1.5; }
 .flow-icon-bubble.flow-icon-amber-fill { fill: #fff0d6; stroke: #b06400; }
 .flow-icon-pointer { fill: #007b7b; stroke: #fff; stroke-width: 1.5; }
-.flow-conditional-arrow { display: flex; flex: 0 0 80px; flex-direction: column; justify-content: center; gap: 5px; color: #475569; }
-.flow-conditional-arrow span { font-size: .68rem; font-weight: 700; line-height: 1.1; text-align: center; }
-.flow-conditional-arrow i { position: relative; display: block; width: 100%; border-top: 2px dotted currentColor; }
-.flow-conditional-arrow i::after { position: absolute; top: -12px; right: -5px; content: '→'; font-size: 1.25rem; font-style: normal; }
+.flow-conditional-arrow { position: relative; flex: 0 0 80px; color: #475569; }
+.flow-conditional-arrow span { position: absolute; right: 0; bottom: calc(50% + 7px); left: 0; font-size: .68rem; font-weight: 700; line-height: 1.1; text-align: center; }
+.flow-conditional-arrow i { position: absolute; top: 50%; right: 5px; left: 0; border-top: 2px dotted currentColor; transform: translateY(-50%); }
+.flow-conditional-arrow i::after { position: absolute; top: -1px; right: -3px; width: 7px; height: 7px; border-top: 2px solid currentColor; border-right: 2px solid currentColor; content: ''; transform: translateY(-50%) rotate(45deg); }
 .diagram-note { margin: 10px 0 0; color: #425466; font-size: .92rem; line-height: 1.4; }
 .evaluations-diagram { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; align-content: center; }
 .feedback-preview { overflow: hidden; border: 1px solid currentColor; border-radius: 8px; text-align: left; }

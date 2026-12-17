@@ -221,8 +221,8 @@ const INTRO_DIAGRAMS = {
     <div class="visibility-path"><div class="diagram-card diagram-individual">RESIDENT DECISION</div><div class="diagram-arrow">↓</div><div class="diagram-card diagram-private">PRIVATE<span>Only you and the resident</span></div></div>
   </div>`,
   bonus: `<div class="instruction-diagram bonus-diagram">
-    <div class="bonus-equation" role="img" aria-label="Percentage of in-task salary plus performance bonus equals total payment.">
-      <div class="diagram-card diagram-salary">Percentage of in-task salary</div>
+    <div class="bonus-equation" role="img" aria-label="Percentage of salary plus performance bonus equals total payment.">
+      <div class="diagram-card diagram-salary">Percentage of salary</div>
       <span class="diagram-plus">+</span>
       <div class="diagram-card diagram-record">Performance bonus</div>
       <span class="diagram-plus">=</span>
