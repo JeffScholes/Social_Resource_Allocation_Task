@@ -213,7 +213,7 @@ const INTRO_DIAGRAMS = {
       <b>→</b>
       <div class="flow-step"><span class="flow-label">Feedback</span><svg class="flow-icon" viewBox="0 0 100 58" aria-hidden="true"><rect class="flow-icon-paper" x="10" y="8" width="53" height="40" rx="3"/><path class="flow-icon-line" d="M19 18h34M19 25h28M19 32h22M19 39h27"/><path class="flow-icon-bubble flow-icon-amber-fill" d="M72 25h15a5 5 0 0 1 5 5v8a5 5 0 0 1-5 5h-7l-5 5v-5h-3a5 5 0 0 1-5-5v-8a5 5 0 0 1 5-5Z"/></svg></div>
       <div class="flow-conditional-arrow" aria-hidden="true"><span>for negative feedback</span><i></i></div>
-      <div class="flow-step flow-step-donate"><span class="flow-label">Choose whether to donate</span><svg class="flow-icon" viewBox="0 0 100 58" aria-hidden="true"><circle class="flow-icon-neutral-fill" cx="24" cy="29" r="11"/><text x="24" y="34" text-anchor="middle">£</text><path class="flow-icon-dashed-line" d="M38 29h28"/><path class="flow-icon-teal-line" d="m61 23 7 6-7 6"/><rect class="flow-icon-teal-fill" x="72" y="19" width="20" height="20" rx="4"/></svg></div>
+      <div class="flow-step flow-step-donate"><span class="flow-label">Choose donation</span><svg class="flow-icon" viewBox="0 0 100 58" aria-hidden="true"><circle class="flow-icon-neutral-fill" cx="24" cy="29" r="11"/><text x="24" y="34" text-anchor="middle">£</text><path class="flow-icon-dashed-line" d="M38 29h28"/><path class="flow-icon-teal-line" d="m61 23 7 6-7 6"/><rect class="flow-icon-teal-fill" x="72" y="19" width="20" height="20" rx="4"/></svg></div>
     </div><p class="diagram-note">Occasionally you will rate how you feel.</p>
   </div>`,
   visibility: `<div class="instruction-diagram visibility-diagram" role="img" aria-label="Service decisions update an accountability record visible to all. Resident decisions are private.">
@@ -221,12 +221,12 @@ const INTRO_DIAGRAMS = {
     <div class="visibility-path"><div class="diagram-card diagram-individual">RESIDENT DECISION</div><div class="diagram-arrow">↓</div><div class="diagram-card diagram-private">PRIVATE<span>Only you and the resident</span></div></div>
   </div>`,
   bonus: `<div class="instruction-diagram bonus-diagram">
-    <div class="bonus-equation" role="img" aria-label="A percentage of your in-task salary plus a performance bonus equals your total participation payment.">
-      <div class="diagram-card diagram-salary">A percentage of your in-task salary</div>
+    <div class="bonus-equation" role="img" aria-label="Percentage of in-task salary plus performance bonus equals total payment.">
+      <div class="diagram-card diagram-salary">Percentage of in-task salary</div>
       <span class="diagram-plus">+</span>
       <div class="diagram-card diagram-record">Performance bonus</div>
       <span class="diagram-plus">=</span>
-      <div class="diagram-card diagram-payment">Total participation payment</div>
+      <div class="diagram-card diagram-payment">Total payment</div>
     </div>
     <div class="bonus-accountability">
       <p>Public accountability record</p>
@@ -1130,7 +1130,7 @@ async function runExperiment() {
   await showInstruction('How feedback works', '', INTRO_DIAGRAMS.evaluations, 'assets/audio/05.wav');
   await showInstruction('How each round works', '', INTRO_DIAGRAMS.trialFlow, 'assets/audio/06.wav');
   await showInstruction('Public and private decisions', '', INTRO_DIAGRAMS.visibility, 'assets/audio/07.wav');
-  await showInstruction('How your participation payment is calculated', '', INTRO_DIAGRAMS.bonus, 'assets/audio/08.wav');
+  await showInstruction('Participation payment', '', INTRO_DIAGRAMS.bonus, 'assets/audio/08.wav');
   await showInstruction('Monitoring your progress', '', INTRO_DIAGRAMS.progress, 'assets/audio/09.wav');
   await showInstruction('Example — before you begin', 'You will now see an example of the decision and feedback sequence.', '', 'assets/audio/10.wav');
   await showDemo();

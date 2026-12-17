@@ -119,12 +119,12 @@ p, li { font-size: clamp(1.1rem, 1.8vw, 1.22rem); line-height: 1.6; }
 .flow-step-prediction { flex: 1.3 1 128px; min-width: 128px; }
 .flow-step span { color: #52606d; font-size: .9rem; }
 .flow-steps .flow-step:last-child { font-size: .9rem; }
-.flow-diagram .flow-step { flex: 1 1 102px; min-width: 102px; align-items: center; justify-content: space-between; min-height: 142px; padding: 14px 8px; }
+.flow-diagram .flow-step { flex: 1 1 102px; min-width: 102px; align-items: center; justify-content: center; gap: 8px; padding: 12px 8px; }
 .flow-diagram .flow-step-prediction { flex: 1.3 1 128px; min-width: 128px; }
 .flow-diagram .flow-steps > b { font-size: 1.25rem; }
-.flow-label { display: block; width: 100%; color: #1f2937 !important; font-size: .9rem !important; font-weight: 700; text-align: center; white-space: nowrap; }
+.flow-label { display: grid; place-items: center; width: 100%; min-height: 2.4em; color: #1f2937 !important; font-size: .9rem !important; font-weight: 700; text-align: center; white-space: nowrap; }
 .flow-step-donate .flow-label { white-space: normal; text-wrap: balance; }
-.flow-icon { display: block; width: 82px; height: 54px; flex: 0 0 auto; margin: 6px auto 0; overflow: visible; }
+.flow-icon { display: block; width: 82px; height: 54px; flex: 0 0 auto; margin: 0 auto; overflow: visible; }
 .flow-icon text { fill: #334155; font-family: Arial, Helvetica, sans-serif; font-size: 14px; font-weight: 700; }
 .flow-icon-line, .flow-icon-pointer-line { fill: none; stroke: #64748b; stroke-linecap: round; stroke-linejoin: round; stroke-width: 2; }
 .flow-icon-teal-line { fill: none; stroke: #007b7b; stroke-linecap: round; stroke-linejoin: round; stroke-width: 3; }
