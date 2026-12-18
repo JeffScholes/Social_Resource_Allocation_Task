@@ -4,8 +4,8 @@ Open `index.html` through a local web server or host this entire folder. The
 runtime and media are included. The two-service, two-resident task remains in
 the sibling `disaster-recovery` folder.
 
-This pilot uses the Temporary Shelter Service and Morgan Patel. There are 50
-trials: 25 service trials and 25 resident trials. The two recipients share one
+This pilot uses the Temporary Shelter Service and Morgan Patel. There are 60
+trials: 30 service trials and 30 resident trials. The two recipients share one
 simulated approval threshold, randomly assigned as lenient or strict for each
 session. The CSV uses the experiment name
 `Storm_Recovery_Resource_Allocation_Single_Pair_Pilot`.
