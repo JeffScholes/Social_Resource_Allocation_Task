@@ -550,10 +550,26 @@ function recipientProfileGroup(title, targets, theme) {
 }
 
 async function showDemo() {
+  const audioPath = 'assets/audio/07_one_service.m4a';
   render(`<h2>Example round</h2>
-    <p class="instruction-body">PLACEHOLDER — WILL CONTAIN VIDEO AND AUDIO DEMO ROUND</p>
-    <div class="actions"><button id="continue" class="primary">Continue</button></div>`, 'intro-panel');
+    ${narrationControls(audioPath)}
+    <div class="video-wrap">
+      <video id="demo-video" src="assets/demo-round.mp4" controls playsinline preload="metadata" aria-label="Example round recording">
+        Your browser does not support embedded video.
+      </video>
+    </div>
+    <div class="actions"><button id="continue" class="primary">Continue</button></div>`, 'intro-panel demo-intro-panel');
+  const video = document.querySelector('#demo-video');
+  const audioStatus = document.querySelector('#audio-status');
+  video.addEventListener('play', () => {
+    stopNarration();
+    audioStatus.textContent = '';
+  });
+  document.querySelector('#replay-audio').addEventListener('click', () => video.pause());
+  startNarration(audioPath);
   await waitForButton('#continue');
+  stopNarration();
+  video.pause();
 }
 
 function buildTargets() {
@@ -1094,18 +1110,18 @@ async function finishExperiment() {
 
 async function runExperiment() {
   const showIntro = (title, body, diagram, audioPath) => showInstruction(title, body, diagram, audioPath, 'intro-panel');
-  await showIntro('Your role', '', INTRO_DIAGRAMS.role, ['assets/audio/01.wav', 'assets/audio/02.wav']);
+  await showIntro('Your role', '', INTRO_DIAGRAMS.role, 'assets/audio/01_one_service.m4a');
   const recipientProfiles = `<div class="instruction-diagram recipient-profiles">
     ${recipientProfileGroup('Recovery service', GROUPS, 'teal')}
     ${recipientProfileGroup('Affected resident', INDIVIDUALS, 'amber')}
   </div>`;
-  await showIntro('Who you’ll support', '', recipientProfiles, ['assets/audio/03.wav', 'assets/audio/04.wav']);
-  await showIntro('Feedback and privacy', '', INTRO_DIAGRAMS.evaluations, ['assets/audio/05.wav', 'assets/audio/07.wav']);
-  await showIntro('How each round works', '', INTRO_DIAGRAMS.trialFlow, 'assets/audio/06.wav');
-  await showIntro('Participation payment', '', INTRO_DIAGRAMS.bonus, 'assets/audio/08.wav');
-  await showIntro('Monitoring your progress', '', INTRO_DIAGRAMS.progress, 'assets/audio/09.wav');
+  await showIntro('Who you’ll support', '', recipientProfiles, 'assets/audio/02_one_service.m4a');
+  await showIntro('Feedback and privacy', '', INTRO_DIAGRAMS.evaluations, 'assets/audio/03_one_service.m4a');
+  await showIntro('How each round works', '', INTRO_DIAGRAMS.trialFlow, 'assets/audio/04_one_service.m4a');
+  await showIntro('Participation payment', '', INTRO_DIAGRAMS.bonus, 'assets/audio/05_one_service.m4a');
+  await showIntro('Monitoring your progress', '', INTRO_DIAGRAMS.progress, 'assets/audio/06_one_service.m4a');
   await showDemo();
-  await showIntro('Ready to begin', '', '', 'assets/audio/12.wav');
+  await showIntro('Ready to begin', '', '', 'assets/audio/09_one_service.m4a');
   await runTrials();
   if (PILOT) await pilotChecks();
   await ethicalDebrief();

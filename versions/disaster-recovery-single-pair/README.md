@@ -15,7 +15,7 @@ Each half has 16 emotion probes, eight per recipient type. One half collects
 The format order is randomized and `emotion_probe_format` identifies the
 format on each probed trial.
 
-The audio files and example placeholder are carried over unchanged. Some intro
-recordings still refer to the two-service, two-resident version. Replace these
-with the single-pair narration before participant-facing use. Confirm the study
-details in the debrief and test a complete CSV download before recruitment.
+The intro screens use the numbered single-pair recordings in `assets/audio/`.
+The example round plays `assets/demo-round.mp4` with its own narration.
+Confirm the study details in the debrief and test a complete CSV download
+before recruitment.

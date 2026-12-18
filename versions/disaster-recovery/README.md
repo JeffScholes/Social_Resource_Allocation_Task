@@ -14,8 +14,7 @@ them from the feedback they receive.
 All recipients, feedback, and accountability consequences are simulated. The
 task includes an explicit debrief explaining this. Introduction screens 1--10
 and 12 present on-screen text with matching narration in `assets/audio/`; the
-screen-11 example remains on screen only until its demonstration video is
-added.
+example round plays the recording in `assets/demo-round.mp4`.
 
 Feedback screens also play a brief original, non-verbal cue. Service cues match
 the randomly selected TV, newspaper, or social-media presentation and its
