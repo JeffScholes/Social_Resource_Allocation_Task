@@ -1104,7 +1104,6 @@ async function runExperiment() {
   await showIntro('How each round works', '', INTRO_DIAGRAMS.trialFlow, 'assets/audio/06.wav');
   await showIntro('Participation payment', '', INTRO_DIAGRAMS.bonus, 'assets/audio/08.wav');
   await showIntro('Monitoring your progress', '', INTRO_DIAGRAMS.progress, 'assets/audio/09.wav');
-  await showIntro('Example — before you begin', 'You will now see an example of the decision and feedback sequence.', '', 'assets/audio/10.wav');
   await showDemo();
   await showIntro('Ready to begin', '', '', 'assets/audio/12.wav');
   await runTrials();
