@@ -1141,9 +1141,47 @@ async function runExperiment() {
   await finishExperiment();
 }
 
-document.querySelector('#start-experiment').addEventListener('click', async () => {
-  const startButton = document.querySelector('#start-experiment');
+const startButton = document.querySelector('#start-experiment');
+const soundCheckButton = document.querySelector('#play-sound-check');
+const soundCheckInput = document.querySelector('#sound-check-answer');
+const soundCheckStatus = document.querySelector('#sound-check-status');
+const soundCheckAudio = new Audio('assets/audio/sound-check.wav');
+const SOUND_CHECK_ANSWER = '47';
+let soundCheckPlayed = false;
+
+function updateSoundCheck() {
+  if (soundCheckInput.disabled) return;
+  const answer = soundCheckInput.value.trim();
+  const passed = soundCheckPlayed && answer === SOUND_CHECK_ANSWER;
+  startButton.disabled = !passed;
+  if (passed) {
+    soundCheckStatus.textContent = 'Sound check passed.';
+  } else if (soundCheckPlayed) {
+    soundCheckStatus.textContent = answer.length >= 2
+      ? 'That number does not match. Replay the test sound and try again.'
+      : 'Enter the number you heard.';
+  }
+}
+
+soundCheckButton.addEventListener('click', () => {
+  soundCheckAudio.currentTime = 0;
+  soundCheckStatus.textContent = 'Playing test sound…';
+  soundCheckAudio.play().catch(() => {
+    soundCheckStatus.textContent = 'The test sound could not play. Check your audio and try again.';
+  });
+});
+soundCheckAudio.addEventListener('ended', () => {
+  soundCheckPlayed = true;
+  updateSoundCheck();
+});
+soundCheckInput.addEventListener('input', updateSoundCheck);
+
+startButton.addEventListener('click', async () => {
+  if (startButton.disabled) return;
   startButton.disabled = true;
+  soundCheckButton.disabled = true;
+  soundCheckInput.disabled = true;
+  soundCheckAudio.pause();
   participantId = document.querySelector('#participant-id').value.trim() || `anon_${Date.now()}`;
   expInfo = { participant: participantId, session: '001', date: new Date().toISOString(), expName: EXPERIMENT_NAME, version: VERSION };
   try {

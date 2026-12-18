@@ -12,11 +12,17 @@
     <main id="app" aria-live="polite">
       <section class="start-card">
         <h1>Storm Recovery Task</h1>
-        <p>Enter your participant ID (if you have one), then start the task.</p>
-        <label for="participant-id">Participant ID</label>
+        <label for="participant-id">Participant ID (optional)</label>
         <input id="participant-id" type="text" autocomplete="off" maxlength="80">
-        <button id="start-experiment" class="primary">Start experiment</button>
-        <p class="muted">Please read each instruction carefully before continuing.</p>
+        <section class="sound-check" aria-labelledby="sound-check-heading">
+          <h2 id="sound-check-heading">Sound check</h2>
+          <p>Connect your headphones or speakers and set a comfortable volume. Play the test sound, then enter the number you hear.</p>
+          <button id="play-sound-check" class="secondary" type="button">Play test sound</button>
+          <label for="sound-check-answer">Number you heard</label>
+          <input id="sound-check-answer" type="text" inputmode="numeric" autocomplete="off" maxlength="2" aria-describedby="sound-check-status">
+          <p id="sound-check-status" class="audio-status" role="status"></p>
+        </section>
+        <button id="start-experiment" class="primary" type="button" disabled>Continue</button>
       </section>
     </main>
     <!-- PsychoJS uses CreateJS/PreloadJS for its resource queue. -->

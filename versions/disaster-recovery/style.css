@@ -76,6 +76,10 @@ canvas { position: fixed; inset: 0; z-index: 0; pointer-events: none; }
   justify-content: center;
 }
 .start-card { width: min(600px, 100%); }
+.sound-check { display: grid; justify-items: center; gap: 10px; margin-bottom: 16px; }
+.sound-check h2, .sound-check p, .sound-check input { margin: 0; }
+.sound-check > p { font-size: 1rem; }
+.sound-check input { width: 7ch; text-align: center; }
 .panel.intro-panel { --intro-viewport-gutter: 56px; height: min(760px, calc(100svh - var(--intro-viewport-gutter))); min-height: 0; overflow-y: auto; justify-content: safe center; }
 .intro-panel > * { flex-shrink: 0; }
 .panel.task-panel { width: min(calc(820px + var(--panel-padding-x) + var(--panel-padding-x)), 100%); }
