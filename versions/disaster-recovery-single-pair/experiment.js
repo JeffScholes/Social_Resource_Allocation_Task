@@ -10,7 +10,7 @@ const { ExperimentHandler } = data;
 const { Scheduler } = util;
 
 const EXPERIMENT_NAME = 'Storm_Recovery_Resource_Allocation_Single_Pair_Pilot';
-const VERSION = '0.1.0';
+const VERSION = '0.1.1';
 const PILOT = true;
 const N_TRIALS = PILOT ? 60 : 20;
 const PILOT_PROBES_PER_HALF = 16;
@@ -738,7 +738,7 @@ async function choosePrediction(trial) {
   renderTask(`<div class="prediction-layout"><section class="prediction-copy decision-card"><p class="decision-eyebrow">Your prediction</p><h2>${heading}</h2><div class="decision-row"><button class="primary prediction" data-value="${approveValue}">${approveLabel}</button><button class="primary prediction" data-value="${disapproveValue}">${disapproveLabel}</button></div></section><aside class="prediction-decision recipient-panel" aria-label="Recipient"><span class="recipient-context-label">Recipient</span><div class="prediction-target">${targetCard(trial)}</div></aside></div>`);
   const onset = nowSeconds();
   const prediction = await waitForSelection('.prediction');
-  return { prediction, responseTime: nowSeconds() - onset };
+  return { prediction, predictedApproval: prediction === approveValue, responseTime: nowSeconds() - onset };
 }
 
 async function chooseConfidence() {
@@ -941,11 +941,11 @@ async function chooseRepair(trial, feedback) {
   const onset = nowSeconds();
   const repairChoice = await waitForSelection('.repair-choice');
   const responseTime = nowSeconds() - onset;
-  if (repairChoice === 'none') return { repairChoice, repairAmount, responseTime };
+  if (repairChoice === 'none') return { repairChoice, donationAmount: 0, responseTime };
   taskStatus.personalFund -= repairAmount;
   renderTask(repairConfirmationHtml(trial, repairChoice, repairAmount), 'repair-confirmation-screen');
   await waitForButton('#continue');
-  return { repairChoice, repairAmount, responseTime };
+  return { repairChoice, donationAmount: repairAmount, responseTime };
 }
 
 async function runTrials() {
@@ -991,7 +991,7 @@ async function runTrials() {
     let emotion = null;
     const probeFormat = probeBlockOrder[trial.trial_num <= firstBlockLength ? 0 : 1];
     if (probeTrials.has(trial.trial_num)) emotion = await emotionProbe(probeFormat);
-    let repair = { repairChoice: '', repairAmount: '', responseTime: '' };
+    let repair = { repairChoice: '', donationAmount: '', responseTime: '' };
     if (!feedback.approved) {
       repair = await chooseRepair(trial, feedback);
       balance = taskStatus.personalFund;
@@ -1013,7 +1013,6 @@ async function runTrials() {
       individual_request_text: trial.request ? trial.request.allocationText : '',
       individual_request_positive_feedback: trial.request ? trial.request.feedback.positive.detail : '',
       individual_request_negative_feedback: trial.request ? trial.request.feedback.negative.detail : '',
-      individual_request_negative_consequence: '',
       individual_request_feedback_shown: trial.request
         ? `${trial.request.feedback[feedback.approved ? 'positive' : 'negative'].label}: ${trial.request.feedback[feedback.approved ? 'positive' : 'negative'].detail}`
         : '',
@@ -1045,12 +1044,13 @@ async function runTrials() {
       emotion_response_time: emotion ? emotion.responseTime : '',
       repair_response_time: repair.responseTime,
       prediction: prediction.prediction,
+      predicted_approval: prediction.predictedApproval,
       confidence: confidence.confidence,
       approved: feedback.approved,
       approval_probability: feedback.approval_probability,
       approval_threshold: feedback.threshold,
       repair_choice: repair.repairChoice,
-      repair_amount: repair.repairAmount,
+      donation_amount: repair.donationAmount,
       emotion_probe_presented: emotion ? 1 : 0,
       emotion_probe_format: emotion ? probeFormat : '',
       shame_rating: emotion?.shameRating ?? '',
@@ -1064,22 +1064,53 @@ async function runTrials() {
 }
 
 async function pilotChecks() {
-  render(`<h2>Final questions</h2><div class="question"><p>How real did the evaluations in this section feel to you?</p><input id="believability" type="range" min="0" max="100" value="50"><div class="slider-labels muted"><span>Not at all real</span><span>Completely real</span></div></div>
+  render(`<h2>Final questions</h2>
+    <div class="question"><label for="believability-public">How real did the public feedback feel?</label><input id="believability-public" type="range" min="0" max="100" value="50" aria-describedby="believability-public-anchors"><div id="believability-public-anchors" class="slider-labels muted"><span>Not at all real</span><span>Completely real</span></div></div>
+    <div class="question"><label for="believability-resident">How real did the resident feedback feel?</label><input id="believability-resident" type="range" min="0" max="100" value="50" aria-describedby="believability-resident-anchors"><div id="believability-resident-anchors" class="slider-labels muted"><span>Not at all real</span><span>Completely real</span></div></div>
     <div class="question"><label for="evaluators">In your own words, who were the evaluators in this task, and what did they base their decisions on?</label><textarea id="evaluators"></textarea></div>
-    <div class="question"><label for="visibility">Who could see each type of decision you made?</label><textarea id="visibility"></textarea></div><div class="actions"><button id="continue" class="primary">Continue</button></div>`);
+    <div class="question"><label for="visibility">Who could see each type of decision you made?</label><textarea id="visibility"></textarea></div><div class="actions"><button id="continue" class="primary">Continue</button></div>`, 'ending-panel pilot-questions');
   await waitForButton('#continue');
-  const pageOne = { believability: document.querySelector('#believability').value, evaluators: document.querySelector('#evaluators').value, visibility: document.querySelector('#visibility').value };
-  render(`<h2>Final questions</h2><div class="question"><label for="importance">Did it matter to you what individuals and group representatives thought of you? If so, why?</label><textarea id="importance"></textarea></div>
+  const pageOne = {
+    believability_public: document.querySelector('#believability-public').value,
+    believability_resident: document.querySelector('#believability-resident').value,
+    evaluators: document.querySelector('#evaluators').value,
+    visibility: document.querySelector('#visibility').value,
+  };
+  render(`<h2>Final questions</h2><div class="question"><label for="importance">Did the public feedback or the resident feedback matter more to you, or did they matter about the same? What made you feel that way?</label><textarea id="importance"></textarea></div>
     <div class="question"><label for="hypothesis">Do you have any thoughts on what this study was really investigating?</label><textarea id="hypothesis"></textarea></div>
-    <div class="question"><label for="suspicion">At any point during the task, did you doubt that the evaluations were genuine? If yes, please explain.</label><textarea id="suspicion"></textarea></div><div class="actions"><button id="continue" class="primary">Continue</button></div>`);
+    <div class="question"><label for="badness-probe-interpretation">When you answered “How bad do you feel right now because of this decision?”, what were you thinking about?</label><textarea id="badness-probe-interpretation"></textarea></div>
+    <div class="question"><label for="suspicion">At any point during the task, did you doubt that the evaluations were genuine? If yes, please explain.</label><textarea id="suspicion"></textarea></div>
+    <div class="actions"><button id="continue" class="primary">Continue</button></div>`, 'ending-panel pilot-questions');
   await waitForButton('#continue');
-  writeEvent('pilot_checks', { ...pageOne, importance: document.querySelector('#importance').value, hypothesis: document.querySelector('#hypothesis').value, suspicion: document.querySelector('#suspicion').value });
+  const pageTwo = {
+    importance: document.querySelector('#importance').value,
+    hypothesis: document.querySelector('#hypothesis').value,
+    badness_probe_interpretation: document.querySelector('#badness-probe-interpretation').value,
+    suspicion: document.querySelector('#suspicion').value,
+  };
+  render(`<h2>Final questions</h2>
+    <div class="question"><label for="payment-understanding">In your own words, what did you think your payment for taking part would depend on? (Required)</label><textarea id="payment-understanding" required></textarea></div>
+    <div class="question"><label for="usability-feedback">Was anything unclear or difficult to use during the task? (Optional)</label><textarea id="usability-feedback"></textarea></div>
+    <div class="actions"><button id="continue" class="primary" disabled>Continue</button></div>`, 'ending-panel pilot-questions');
+  const paymentUnderstanding = document.querySelector('#payment-understanding');
+  const continueButton = document.querySelector('#continue');
+  paymentUnderstanding.addEventListener('input', () => {
+    continueButton.disabled = paymentUnderstanding.value.trim() === '';
+  });
+  await waitForButton('#continue');
+  writeEvent('pilot_checks', {
+    ...pageOne,
+    ...pageTwo,
+    payment_understanding: paymentUnderstanding.value.trim(),
+    usability_feedback: document.querySelector('#usability-feedback').value.trim(),
+  });
 }
 
 async function ethicalDebrief() {
-  await showInstruction('About this study', `The social feedback in this task was simulated and generated by the study’s programmed procedure. No recovery service, resident, or other person judged any of your decisions.\n\nNothing in this task reflects your worth, character, or real behaviour.\n\nThe storm-recovery setting, recipients, and feedback were fictional. This study examines how people respond to perceived social evaluation and to decisions about allocating resources. The statement that your accountability record would be reviewed for a bonus was a motivational framing element.\n\nThank you for taking part. Your contribution is useful for helping researchers understand these processes.`);
-  await showInstruction('Your data and study contacts', `You may request withdrawal of your data by [INSERT APPROVED WITHDRAWAL DEADLINE].\n\nTo do so, contact: [INSERT WITHDRAWAL CONTACT EMAIL]\n[INSERT APPROVED WITHDRAWAL PROCEDURE, INCLUDING ANY PARTICIPANT ID OR STUDY REFERENCE.]\n\nResearcher: [INSERT RESEARCHER NAME AND EMAIL]\nSupervisor: [INSERT SUPERVISOR NAME AND EMAIL]\n\nFor concerns or complaints about the study or your participant rights:\n[INSERT ETHICS-COMPLAINTS CONTACT DETAILS]`);
-  await showInstruction('Before you leave', `If any part of this task has left you feeling unsettled, take a moment to notice your surroundings and return your attention to your day at your own pace.\n\nYou may wish to speak with someone you trust or use a support service.\n\nUK and Republic of Ireland: Samaritans — call 116 123, free, 24 hours a day. In England, for urgent mental-health support, call NHS 111 and select the mental-health option. In an emergency or if anyone is in immediate danger, call 999 or go to A&E.\n\nThank you again for your time and contribution.`);
+  const showDebrief = (title, body) => showInstruction(title, body, '', null, 'ending-panel debrief-panel');
+  await showDebrief('About this study', `The social feedback in this task was simulated and generated by the study’s programmed procedure. No recovery service, resident, or other person judged any of your decisions.\n\nNothing in this task reflects your worth, character, or real behaviour.\n\nThe storm-recovery setting, recipients, and feedback were fictional. This study examines how people respond to perceived social evaluation and to decisions about allocating resources. The statement that your accountability record would be reviewed for a bonus was a motivational framing element.\n\nThank you for taking part. Your contribution is useful for helping researchers understand these processes.`);
+  await showDebrief('Your data and study contacts', `You may request withdrawal of your data by [INSERT APPROVED WITHDRAWAL DEADLINE].\n\nTo do so, contact: [INSERT WITHDRAWAL CONTACT EMAIL]\n[INSERT APPROVED WITHDRAWAL PROCEDURE, INCLUDING ANY PARTICIPANT ID OR STUDY REFERENCE.]\n\nResearcher: [INSERT RESEARCHER NAME AND EMAIL]\nSupervisor: [INSERT SUPERVISOR NAME AND EMAIL]\n\nFor concerns or complaints about the study or your participant rights:\n[INSERT ETHICS-COMPLAINTS CONTACT DETAILS]`);
+  await showDebrief('Before you leave', `If any part of this task has left you feeling unsettled, take a moment to notice your surroundings and return your attention to your day at your own pace.\n\nYou may wish to speak with someone you trust or use a support service.\n\nUK and Republic of Ireland: Samaritans — call 116 123, free, 24 hours a day. In England, for urgent mental-health support, call NHS 111 and select the mental-health option. In an emergency or if anyone is in immediate danger, call 999 or go to A&E.\n\nThank you again for your time and contribution.`);
 }
 
 async function finishExperiment() {
